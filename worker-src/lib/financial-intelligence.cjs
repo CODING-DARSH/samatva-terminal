@@ -1,0 +1,19 @@
+const finite=Number.isFinite,ratio=(a,b)=>finite(a)&&finite(b)&&b>0?a/b:null;
+function alignedPeers(datasets,{scope='consolidated'}={}){
+ if(!['standalone','consolidated'].includes(scope))throw Object.assign(new Error('Choose consolidated or standalone statements.'),{status:400});
+ const series=datasets.map(d=>({...d,eligible:(d.rows||[]).filter(r=>r.scope===scope&&r.frequency==='annual'&&r.currency==='INR'&&!r.ambiguous)}));
+ const sets=series.map(d=>new Set(d.eligible.map(r=>r.period))),common=sets.length?[...sets[0]].filter(p=>sets.every(set=>set.has(p))).sort():[],period=common.at(-1)||null;
+ const rows=series.map(d=>{const r=d.eligible.find(r=>r.period===period),previous=r?d.eligible.find(p=>p.period===(Number(period.slice(0,4))-1)+period.slice(4)):null;const growth=r&&previous?.revenue>0&&r.revenue!=null?(r.revenue/previous.revenue-1)*100:null;return{symbol:d.symbol,period,scope,available:!!r,revenue:r?.revenue??null,netProfit:r?.netProfit??null,eps:r?.eps??null,cfo:r?.cfo??null,netMargin:r?.netMargin??null,revenueGrowth:growth,roe:r&&previous?.equity!=null&&r.equity!=null&&ratio(r.netProfit,(r.equity+previous.equity)/2)!=null?ratio(r.netProfit,(r.equity+previous.equity)/2)*100:null,cashConversion:d.sectorType==='non-financial'&&r?ratio(r.cfo,r.netProfit):null,sectorType:d.sectorType||'unclassified',publishedAt:r?.publishedAt??null,sourceURL:r?.sourceURL??null,sha256:r?.sha256??null,revised:r?.revised??null,reason:r?null:'No common annual period with this scope across all selected companies.'};});
+ return{period,scope,currency:'INR',units:'INR crore; diluted EPS in INR/share',commonPeriods:common,rows,method:'Every comparison uses one common annual period, declared accounting scope and currency from original NSE XBRL filings. Missing peers are not filled from a different year or scope. CFO/profit is suppressed for financial and unclassified businesses. Historical filed EPS is not automatically a current valuation multiple.'};
+}
+function guidanceOutcome(record,original){
+ const base={...record,comparison:{actual:null,verified:false,comparison:'Needs original filing reconciliation'},outcomeStatus:'No matched original annual results yet.'};
+ if(record.metric!=='revenueGrowth')return{...base,comparison:{actual:null,verified:false,comparison:'Qualitative source record; no automatic numerical outcome match'}};
+ if(!['consolidated','standalone'].includes(record.scope))return{...base,outcomeStatus:'Guidance accounting scope must be checked in its original source.'};
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(record.publishedDate||'')||record.publishedDate>record.periodEnd)return{...base,outcomeStatus:'Forward guidance timing could not be established.'};
+ const target=(original?.rows||[]).find(r=>r.frequency==='annual'&&r.scope===record.scope&&r.period===record.periodEnd&&!r.ambiguous),previous=(original?.rows||[]).find(r=>r.frequency==='annual'&&r.scope===record.scope&&r.period===(Number(record.periodEnd.slice(0,4))-1)+record.periodEnd.slice(4)&&!r.ambiguous);
+ if(!target||!previous||target.currency!==previous.currency||!(previous.revenue>0)||!finite(target.revenue))return base;
+ const actual=(target.revenue/previous.revenue-1)*100,position=actual<record.lower?'below':actual>record.upper?'above':'within';
+ return{...base,comparison:{actual,position,scopeMatched:true,verified:false,comparison:'Reported revenue growth '+position+' reviewed target range',outcomePeriod:target.period,sourceURL:target.sourceURL,baseSourceURL:previous.sourceURL,publishedAt:target.publishedAt,revised:target.revised,sha256:target.sha256},outcomeStatus:'Arithmetic against same-scope original annual filings. This does not independently verify speaker interpretation or establish a management credibility score.'};
+}
+module.exports={alignedPeers,guidanceOutcome};

@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2026-12-21",
+  "window": "2018-01-01 to 2026-12-21 (9.0 yrs)",
+  "universe": "475 clean AMFI 1-500 NSE stocks (8 Yahoo split-glitches scrubbed; 94 Large-Cap check)",
+  "execution": "Signal close t, next-open fill t+1, Rs 10L capital, max 12 inv-vol slots, 40/80 bp RT, 6% Liquid idle, GOLDBEES/Gold-INR crisis hedge (10bp ETF fee)",
+  "caveat": "Backward AMFI June 2026 ranks carry survivorship bias (stronger in mid/small caps than Large-Cap 94). Past backtests do not guarantee future returns. All 4 targets simultaneously (28%+ CAGR, 60%+ Win, >2.1 Sharpe, <10% DD) are unachieved on unlevered daily long-only NSE equities over 2018-2026.",
+  "benchmarks": {
+    "NIFTY50": { "cagr": 10.39, "sharpe": 0.69, "maxDd": -38.44 },
+    "NIFTY500": { "cagr": 10.93, "oosCagr": 11.51, "chopCagr": 2.42, "sharpe": 0.72, "maxDd": -38.30 }
+  },
+  "apex": {
+    "id": "SAMATVA_APEX_V1",
+    "name": "SAMATVA APEX (Smooth Dual-Mom x FIP + InvVol + Profit-Lock + Gold Crisis Shield)",
+    "rules": "Shield: Nifty 500 > EMA 200 or breadth >=45% (else 55% Gold-INR if Gold>EMA150 + 45% Liquid) | Filter: Close>EMA50>EMA200, 12-1M>+10%, 6-1M>+5%, >=-18% off 52W High, >=Rs 10Cr/day, <=2.5 ATR above EMA20 | Rank: ((0.5*m12+0.5*m6)/vol126)*max(0.55,1-FIP126) | Size: 12 slots * clamp(0.25/vol63, 0.50, 1.45) | Exit: close<EMA100 (or close<EMA50 once peak gain>=+35%) or -15% disaster stop.",
+    "gears": {
+      "growth100": {
+        "label": "Growth (100% Eq + Bear Gold Shield)",
+        "eqW": 1.0, "goldBull": 0.15, "goldBear": 0.55,
+        "cagr40": 27.66, "cagr80": 25.64, "win40": 41.0, "win80": 38.4,
+        "sharpeRf0": 1.85, "sharpeRf6": 1.42, "sharpe80": 1.72,
+        "maxDd40": -21.45, "maxDd80": -24.14, "pf40": 2.55, "trades": 610,
+        "avgWin": 25.0, "avgLoss": -6.2, "avgHoldDays": 35.3,
+        "isCagr": 19.63, "oosCagr": 38.46, "oosSharpeRf0": 2.40, "oosMaxDd": -12.18, "chopCagr": 27.65,
+        "large94Cagr": 19.49, "large94Sharpe": 1.29, "large94Dd": -18.58,
+        "yearly": { "2018": -3.3, "2019": -1.9, "2020": 47.8, "2021": 73.8, "2022": 0.4, "2023": 57.8, "2024": 42.0, "2025": 24.6, "2026": 30.8 }
+      },
+      "balanced80": {
+        "label": "Balanced (80% Eq + 20% Gold/Liq)",
+        "eqW": 0.80, "goldBull": 0.20, "goldBear": 0.55,
+        "cagr40": 24.74, "win40": 41.0,
+        "sharpeRf0": 1.93, "sharpeRf6": 1.44,
+        "maxDd40": -16.75, "oosCagr": 34.64, "oosSharpeRf0": 2.53, "oosMaxDd": -11.44
+      },
+      "shield50": {
+        "label": "Shield <10% DD (50% Eq + 50% Gold/Liq)",
+        "eqW": 0.50, "goldBull": 0.25, "goldBear": 0.50,
+        "cagr40": 19.28, "win40": 41.0,
+        "sharpeRf0": 2.05, "sharpeRf6": 1.38,
+        "maxDd40": -9.82, "oosCagr": 26.97, "oosSharpeRf0": 2.67, "oosMaxDd": -9.82,
+        "large94Cagr": 15.16, "large94Sharpe": 1.56, "large94Dd": -11.71
+      }
+    },
+    "pureNoGold": {
+      "cagr40": 23.55, "cagr80": 21.81, "win40": 40.3, "sharpeRf0": 1.74, "sharpeRf6": 1.27, "maxDd40": -20.53, "pf40": 2.78, "oosCagr": 30.22, "oosSharpeRf0": 2.11, "oosMaxDd": -10.96
+    }
+  },
+  "removed": [
+    "Old BOPB on 475 stocks (21.34% CAGR, Sharpe 1.25, DD -23.37% — beaten by APEX on every metric)",
+    "BOPB 30/70 (11.35% CAGR — replaced by APEX Shield 50/50 at 19.28% CAGR, -9.82% DD)",
+    "BO20 / BO55 standalone, Monthly hysteresis, Partial profit ladders, RSI-2, Legacy 20S caps, HMM/Hawkes/OU/Logistic/Conviction >=62"
+  ]
+}

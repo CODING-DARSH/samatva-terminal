@@ -1,0 +1,27 @@
+[data-decision]{scroll-margin-top:105px;min-width:0}
+.dr-review,.dr-facts{font-variant-numeric:tabular-nums;min-width:0;color:var(--t-text,#e1e5ea)}
+main .dr-review{border:1px solid var(--t-rule,#304051);background:var(--t-odd,#10141a);margin:12px 0;overflow-wrap:anywhere}
+.dr-review>header,.dr-review>footer,.dr-inputs,.dr-section>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+main .dr-review>header,main .dr-review>footer{position:static;padding:12px;background:var(--t-head,#191e26)}
+main .dr-review>header h2{font-size:17px;color:var(--t-accent,#ffba50);margin:4px 0 0}
+main .dr-review[data-state="RISK VETO"]>header h2{color:var(--t-down,#ff6464)}
+.dr-review summary{padding:10px 12px;cursor:pointer;border-top:1px solid var(--t-rule,#304051);font-size:13px}
+.dr-section>summary span,.dr-review a,.dr-review output{color:var(--t-accent,#ffba50)}
+.dr-section>summary b{font-weight:500;margin-left:auto}
+.dr-section>summary:after{content:"+"}
+.dr-section[open]>summary:after{content:"−"}
+.dr-section[open]>summary,.dr-review summary:hover,.dr-facts>div{background:var(--t-even,#171b22)}
+.dr-review .dr-reason{margin:10px 12px}
+.dr-section>section{padding:12px;overflow:auto}
+.dr-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:2px;margin:8px 0}
+.dr-facts>div{padding:9px}
+.dr-facts small,.dr-facts strong,.dr-review output{display:block;line-height:1.55}
+.dr-facts small,.dr-review>footer{font-size:12px;color:var(--t-soft,#b6c0cc)}
+.dr-inputs{justify-content:flex-start}
+.dr-review input{max-width:100%;display:block}
+@media(max-width:680px){.dr-section>summary{display:grid;grid-template-columns:1fr auto;gap:4px}.dr-section>summary b{grid-row:2;margin:0}.dr-section>summary:after{grid-area:1/2}.dr-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.dr-health{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;padding:8px 12px;color:var(--t-soft,#b6c0cc);font-size:13px}
+.dr-health span:first-child{color:var(--t-text,#e1e5ea);font-weight:600}
+.dr-health button{margin-left:auto}
+[data-tracked] td,[data-cash-symbol]{font-variant-numeric:tabular-nums}

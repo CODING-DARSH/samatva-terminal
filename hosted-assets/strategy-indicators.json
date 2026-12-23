@@ -1,0 +1,16 @@
+{
+  "emaGap": {"label":"Distance from EMA (%)","group":"Trend","period":20,"min":-100,"max":10000},
+  "smaGap": {"label":"Distance from SMA (%)","group":"Trend","period":50,"min":-100,"max":10000},
+  "breakout": {"label":"Distance from prior highest high (%)","group":"Trend","period":55,"min":-100,"max":10000},
+  "rsi": {"label":"RSI","group":"Momentum","period":14,"min":0,"max":100},
+  "return20": {"label":"Close-to-close return (%)","group":"Momentum","period":20,"min":-100,"max":10000},
+  "priceZ": {"label":"Close z-score vs prior window","group":"Statistics","period":20,"min":-10000,"max":10000},
+  "volatility": {"label":"Annualized log-return volatility (%)","group":"Statistics","period":20,"min":0,"max":10000},
+  "atr": {"label":"Mean true range / close (%)","group":"Statistics","period":14,"min":0,"max":10000},
+  "rvol": {"label":"Relative volume (×)","group":"Participation","period":20,"min":0,"max":1000},
+  "volumeZ": {"label":"Volume z-score vs prior window","group":"Participation","period":20,"min":-10000,"max":10000},
+  "cmf": {"label":"Chaikin Money Flow","group":"Participation","period":20,"min":-1,"max":1},
+  "positionReturn": {"label":"Return since entry (%)","group":"Position","min":-100,"max":10000},
+  "drawdown": {"label":"Drawdown from peak (%)","group":"Position","min":0,"max":100},
+  "heldSessions": {"label":"Sessions held","group":"Position","min":1,"max":1000}
+}

@@ -1,0 +1,103 @@
+/* Shared terminal hierarchy. The user's theme, font and density stay selectable. */
+html[data-theme]{--ab-r-sm:2px;--ab-r-md:3px;--ab-r-lg:4px;--desk-line:var(--t-rule);--desk-ink:var(--t-text);--desk-label:var(--t-accent);--desk-mono:PlexMono,Consolas,monospace}
+html[data-theme=dark]{--ab-bg-floor:#06080b;--ab-bg-surface:#0c1015;--ab-bg-elevated:#161e26;--ab-bg-interactive:#1b252f;--ab-hairline:#293440;--ab-hairline-strong:#425362;--ab-ink-primary:#f2f5f7;--ab-ink-secondary:#d6dee6;--ab-ink-muted:#a6b5c4;--t-rule:#293440;--t-head:#1a222c;--t-odd:#0b0f14;--t-even:#10161d;--t-text:#e6ecf1;--t-soft:#aebdca;--t-selected:#392b12;--t-accent:#ffbb53;--t-down:#ff7676;--ab-bear:var(--t-down);--chart-text:#bfcbd7;--chart-bg:#0c1015;--chart-grid:rgba(180,202,228,.11)}
+html[data-theme=black]{--t-odd:#000;--t-even:#0a0c0e;--t-head:#14181d}
+html[data-theme=aurora]{--t-odd:#111a25;--t-even:#172330;--t-head:#233143}
+html[data-theme] .technical-app .folio-rail nav h2{font:600 11px/1.45 PlexSans,sans-serif;letter-spacing:.09em;color:var(--t-accent)}
+html[data-theme] .technical-app .folio-rail nav a{font-size:13px;border-radius:2px;font-weight:500}
+html[data-theme] .technical-app .folio-rail nav a[aria-current=page]{box-shadow:inset 3px 0 var(--t-accent);background:var(--t-selected);color:var(--t-accent)}
+html[data-theme] .technical-app .terminal-market{border-block:1px solid var(--t-rule);background:var(--t-odd)}
+html[data-theme] .technical-app .terminal-market .market-ticker{display:flex;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;gap:0;max-width:100%}
+html[data-theme] .terminal-market .market-ticker a{display:flex;align-items:center;gap:6px;flex:none;border-right:1px solid var(--t-rule);border-radius:0;padding-inline:10px;font-size:12px}
+html[data-theme] .terminal-market .market-ticker a span{font:600 12px PlexSans,sans-serif;color:var(--t-accent)}
+html[data-theme] .terminal-market .market-ticker a :is(strong,b){font:600 12px var(--desk-mono)}
+html[data-theme] .technical-app .terminal-market .market-ticker a small{display:inline!important;font:11px PlexSans,sans-serif;color:var(--t-soft);white-space:nowrap}
+html[data-theme] .technical-app .terminal-market .market-ticker a small.ticker-cached{color:var(--t-accent)}
+main#main .page-head,main#main .folio-title{border-block:1px solid var(--t-rule);padding:10px 12px;border-left:3px solid var(--t-accent);background:var(--t-even);margin-bottom:12px}
+main#main :is(.page-head,.folio-title) h1{font-size:20px;line-height:1.28;letter-spacing:-.01em;color:var(--ab-ink-primary)}
+main#main :is(.page-head .subtitle,.folio-title time,.muted,.small){color:var(--ab-ink-muted);line-height:1.5}
+main#main .page-head .subtitle{font-size:13px;max-width:86ch}
+main#main :is(.folio-kicker,.eyebrow){color:var(--t-accent);letter-spacing:.07em}
+main#main :is(.card,.price-study,.desk-rail-panel,.folio-tools>div>a,.em-detail){border-radius:3px;box-shadow:none;border-color:var(--t-rule)}
+main#main :is(.card-head,.desk-pulse-card>header,.desk-rail-panel>header){background:var(--t-head);padding:9px 12px;border-bottom:1px solid var(--t-rule);gap:8px;flex-wrap:wrap}
+main#main :is(.card-head h2,.desk-pulse-card h3,.folio-tools h2,.em-detail h3){font:600 14px/1.35 PlexSans,sans-serif;color:var(--t-accent);letter-spacing:.01em}
+main#main .folio-tools>div>a{padding:12px;min-width:0;background:var(--t-even)}
+main#main .folio-tools strong{color:var(--t-accent);font-size:13px}
+main#main :is(.folio-tools small,.folio-stock small,.pulse-stat-row,.pulse-sector-list,.em-coverage,.desk-pulse-body){font-size:12px;line-height:1.5}
+main#main .folio-stock span:last-child,main#main .pulse-sector-list b,main#main .pulse-bar-row strong{font-variant-numeric:tabular-nums;font-family:var(--desk-mono)}
+main#main :is(.report-tabs,.em-tabs,.desk-panel-tabs){gap:3px}
+main#main :is(.report-tabs,.em-tabs,.desk-panel-tabs) button{font-size:13px;font-weight:600;border-radius:2px}
+main#main :is(.report-tabs,.em-tabs,.desk-panel-tabs) button:is([aria-pressed=true],[aria-selected=true]){color:var(--t-accent);box-shadow:inset 0 -2px var(--t-accent);background:var(--t-selected)}
+main#main :is(.em-filters,.deal-filter,.actions) :is(select,input){font-size:13px}
+main#main :is(.em-filters,.deal-filter) label{font-weight:600;color:var(--t-soft)}
+main#main .table-wrap{--bar-height:0px;scrollbar-width:thin;scroll-padding-top:calc(var(--bar-height) + 42px)}
+main#main .table-wrap table thead th{position:sticky;top:0;z-index:4;background:var(--t-head)!important;color:var(--t-accent)!important;font-size:13px;line-height:1.4}
+main#main :is(.table-wrap,.rx-table):popover-open table thead th{top:var(--bar-height)}
+main#main .table-wrap table tbody td{font-size:13px;line-height:1.5;letter-spacing:0}
+main#main .table-wrap table .num{font-family:var(--desk-mono);font-variant-numeric:tabular-nums}
+main#main .table-wrap.keep-key table :is(td,th):first-child{position:sticky;left:0;z-index:2;box-shadow:1px 0 var(--t-rule);max-width:min(32vw,300px);overflow-wrap:anywhere}
+main#main .table-wrap.keep-key table th:first-child,main#main .client-desk .table-wrap table th:first-child{z-index:5}
+main#main :is(.table-wrap,.rx-table) .table-commands{position:sticky;inset:0 auto auto 0;z-index:8;display:flex;align-items:center;gap:6px;background:var(--t-odd);border-bottom:1px solid var(--t-rule);padding:4px 7px;width:100%;box-sizing:border-box}
+main#main .table-commands span{flex:1;color:var(--t-soft);font:12px/1.35 PlexSans,sans-serif}
+main#main .table-commands button{border:1px solid var(--ab-hairline-strong);padding:4px 8px;background:var(--t-even);color:var(--t-text);font-size:12px;min-height:26px;line-height:1.25;border-radius:2px;white-space:nowrap}
+main#main .table-commands button:is(:hover,[aria-pressed=true]){color:var(--t-accent);border-color:var(--t-accent)}
+main#main :is(.table-wrap,.rx-table):popover-open{position:fixed!important;inset:0!important;margin:auto!important;width:96vw!important;max-width:96vw!important;height:92dvh!important;max-height:92dvh!important;max-block-size:92dvh!important;overflow:auto!important;padding:0;background:var(--t-odd);color:var(--t-text);border:1px solid var(--t-accent)}
+main#main :is(.table-wrap,.rx-table):popover-open::backdrop{background:#020407dc}
+html[data-density=compact] main#main .table-wrap table :is(td,th){padding:5px 8px;font-size:12px;line-height:1.4}
+main#main :is(.table-wrap,.rx-table).fit-columns table :is(td,th){padding:5px 6px!important;font-size:12px!important;line-height:1.4!important}
+main#main :is(.table-wrap,.rx-table).fit-columns table th{white-space:normal;min-width:7ch}
+main#main :focus-visible{outline:2px solid var(--t-accent);outline-offset:2px}
+@media(min-width:1280px){main#main .folio-tools>div{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:700px){
+ main#main .table-commands span{font-size:11px}
+ main#main .table-commands button{min-height:34px;padding:5px}
+ main#main .table-wrap.keep-key table td:first-child{max-width:32vw;white-space:normal}
+ main#main .page-head{align-items:flex-start;gap:8px}
+ main#main .page-head .actions{flex-wrap:wrap}
+ main#main :is(.table-wrap,.rx-table):popover-open{width:99vw!important;max-width:99vw!important}
+ main#main .table-wrap table :is(td,th){padding:8px}
+}
+
+main#main .rotation-help{padding:8px 12px;color:var(--t-soft);font-size:13px}
+main#main .rotation-help label{display:inline-flex;align-items:center;gap:6px;color:var(--t-accent)}
+main#main .rotation-help input{width:16px;height:16px;accent-color:var(--t-accent)}
+main#main .conv-macro-strip .kpi small,main#main .conv-macro-strip .kpi>span{font-size:12px;line-height:1.4}
+main#main [data-analyst-status]{font:13px/1.6 var(--desk-mono);color:var(--t-text)}
+
+main#main .em-tabs button{padding-inline:10px;min-height:34px}
+main#main .em-tabs button b{font-family:var(--desk-mono);margin-left:4px}
+main#main .client-desk .table-wrap.keep-key table :is(th,td):first-child{min-width:clamp(125px,21vw,330px)}
+@media(max-width:650px){
+ main#main .em-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ main#main .em-tabs button{display:flex;align-items:center;justify-content:space-between;padding:5px 6px;border:1px solid var(--t-rule);white-space:normal;text-align:left}
+ main#main .em-tabs button:last-child{grid-column:1/-1}
+ main#main .table-wrap.keep-key table :is(td,th):first-child{min-width:100px;overflow-wrap:break-word}
+ main#main .client-desk [data-pair]{min-width:104px;max-width:112px}
+ main#main .client-desk .table-wrap.keep-key table :is(th,td):first-child{min-width:125px}
+ main#main .table-commands{flex-wrap:wrap}
+ main#main .table-commands span{min-width:64px}
+}
+
+/* Keep grid siblings aligned independently of vertical card stacks. */
+main#main :is(.desk-pulse-grid,.info-grid,.oracle-kpi-grid)>.card{margin-block:0!important;min-width:0}
+main#main .desk-pulse-grid,main#main .folio-tools>div{display:grid;gap:12px;align-items:stretch}
+main#main .folio-tools>div{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr}
+@media(min-width:1000px){
+ main#main .desk-pulse-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:1199px){
+ main#main .folio-tools>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ main#main .folio-tools>div>:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(max-width:600px){
+ main#main .has-index-picker .study-top{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:10px}
+ main#main .has-index-picker .study-index-tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;width:100%;gap:6px;padding-bottom:2px}
+ main#main .has-index-picker .study-index-tabs::-webkit-scrollbar{display:none}
+ main#main .has-index-picker .study-index-tabs button{flex:0 0 auto!important;min-width:max-content!important;white-space:nowrap!important;padding:6px 10px!important;min-height:34px!important}
+ main#main .has-index-picker .study-ranges{display:inline-flex!important;width:fit-content!important;gap:3px;padding:3px}
+ main#main .has-index-picker .study-ranges button{min-width:46px!important;min-height:32px!important;padding:4px 12px!important}
+ main#main .price-study .study-price{margin-top:8px!important;padding-top:4px;gap:6px 10px}
+ main#main .price-study .study-price strong{font-size:24px!important;line-height:1.25!important}
+ main#main .sv-launch{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:8px!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+ main#main .sv-launch a{flex:0 0 auto!important;white-space:nowrap!important;min-height:38px!important;padding-inline:12px!important;font-size:12px!important}
+}

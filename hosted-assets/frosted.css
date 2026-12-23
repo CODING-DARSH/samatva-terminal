@@ -1,0 +1,331 @@
+body.technical-edition {
+  --desk-bg: #111923;
+  --desk-wash: #1b2936;
+  --desk-glass: rgb(29 43 58 / .88);
+  --desk-panel: #182330;
+  --desk-toolbar: #1d2b3a;
+  --desk-line: #334354;
+  --desk-shine: rgb(199 229 246 / .15);
+  --desk-shadow: rgb(0 9 22 / .23);
+  --desk-ink: #e9f0f7;
+  --desk-muted: #a8bbce;
+  --desk-rim: rgb(189 228 249 / .27);
+  --drop-surface: radial-gradient(ellipse 80% 55% at 40% 0%, var(--drop-top), transparent 84%),
+    linear-gradient(180deg, transparent 66%, var(--drop-bottom)), var(--drop-fill);
+  --drop-top: rgb(198 232 255 / .22);
+  --drop-fill: rgb(114 174 207 / .15);
+  --drop-bottom: rgb(131 208 243 / .13);
+}
+:root[data-theme="light"] body.technical-edition {
+  --desk-bg: #f2f4f6;
+  --desk-wash: #e8edf1;
+  --desk-glass: rgb(255 255 255 / .86);
+  --desk-panel: #fff;
+  --desk-toolbar: #f5f7f9;
+  --desk-line: #d9e1e8;
+  --desk-shine: rgb(255 255 255 / .95);
+  --desk-shadow: rgb(40 61 80 / .09);
+  --desk-ink: #223243;
+  --desk-muted: #516478;
+  --desk-rim: rgb(91 121 144 / .26);
+  --drop-top: rgb(255 255 255 / .98);
+  --drop-fill: rgb(217 234 245 / .91);
+  --drop-bottom: rgb(253 254 255 / .86);
+}
+:root[data-theme="black"] body.technical-edition {
+  --desk-bg: #000;
+  --desk-wash: #000;
+  --desk-glass: rgb(20 21 24 / .92);
+  --desk-panel: #101114;
+  --desk-toolbar: #17191d;
+  --desk-line: #353941;
+
+}
+
+body.technical-edition .technical-app {
+  background: linear-gradient(160deg, var(--desk-wash), var(--desk-bg) 420px);
+}
+body.technical-edition .technical-app::before { display: none; }
+body.technical-edition .terminal-header {
+  background: var(--desk-glass);
+  border-bottom: 1px solid var(--desk-line);
+}
+body.technical-edition .terminal-header .terminal-nav,
+body.technical-edition .terminal-header .terminal-search {
+  background: linear-gradient(155deg, var(--desk-shine), transparent 34%), var(--desk-glass);
+  border: 1px solid var(--desk-line);
+  box-shadow: inset 0 1px var(--desk-shine), 0 6px 18px -7px var(--desk-shadow);
+}
+body.technical-edition .terminal-header .terminal-search {
+  border-radius: 999px;
+}
+body.technical-edition .terminal-search input { background: transparent; color: var(--desk-ink); border-radius: 999px; box-shadow: none; }
+body.technical-edition .terminal-brand {
+  color: var(--desk-ink);
+  font-family: AetherInter, system-ui, sans-serif;
+  font-weight: 720;
+  letter-spacing: -.04em;
+}
+body.technical-edition .desk-nav-group h2 { color: var(--desk-muted); }
+body.technical-edition .terminal-nav a {
+  color: var(--desk-ink);
+  border-radius: 10px;
+  font-weight: 550;
+}
+body.technical-edition .terminal-nav a:hover { background: var(--desk-toolbar); }
+body.technical-edition .terminal-nav a[aria-current="page"] {
+  color: var(--desk-ink);
+  font-weight: 700;
+}
+
+body.folio.technical-edition #main .card {
+  background: var(--desk-panel) !important;
+  border-color: var(--desk-line) !important;
+  box-shadow: 0 3px 12px -7px var(--desk-shadow) !important;
+}
+body.technical-edition #main :is(.price-chart-toolbar, .pro-navigation, .pro-tape, .chart-replay-settings, .chart-data-status) {
+  background: var(--desk-panel);
+  border-color: var(--desk-line);
+  box-shadow: none;
+}
+
+body.technical-edition .chart-workspace-head h1 {
+  color: var(--desk-ink);
+  font-weight: 660;
+  letter-spacing: -.035em;
+}
+body.folio.technical-edition #main .chart-commandbar {
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  border-bottom: 1px solid var(--desk-line);
+  border-radius: 13px 13px 0 0;
+  background: linear-gradient(180deg, var(--desk-shine), transparent 95%), var(--desk-toolbar) !important;
+  box-shadow: none;
+}
+body.technical-edition #main .chart-commandbar :is(button, summary) {
+  border-radius: 999px;
+  min-height: 31px;
+}
+body.technical-edition #main :is(.card-head, th) { background: var(--desk-toolbar); }
+body.technical-edition #main :is(td, th) { border-color: var(--desk-line); }
+body.technical-edition #main tbody tr:hover { background: var(--desk-toolbar); }
+
+.scenario-row {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+  border: 1px solid var(--desk-line);
+  border-radius: 10px;
+  margin: 16px 0;
+  padding: 12px;
+}
+.scenario-row label { display: grid; gap: 5px; flex: 1 1 100px; }
+.scenario-row :is(input, select) { width: 100%; min-width: 0; }
+
+@media (min-width: 1050px) {
+  body.technical-edition .terminal-header .terminal-nav {
+    inset: 10px auto 10px 10px;
+    width: calc(var(--desk-rail) - 16px);
+    border-radius: 20px;
+    padding: 62px 9px 16px;
+  }
+  body.technical-edition .terminal-brand { top: 24px; left: 22px; }
+  body.technical-edition .terminal-nav a { min-height: 34px; padding-block: 7px; }
+}
+@media (max-width: 1049px) {
+  body.technical-edition .terminal-header .terminal-nav { border-radius: 12px; padding: 4px; }
+}
+@media (max-width: 520px) {
+  body.technical-edition .terminal-nav a {
+    flex-direction: row;
+    font-size: 11px;
+    padding: 6px 9px;
+    min-height: 32px;
+    white-space: nowrap;
+  }
+  body.technical-edition #main .price-chart-toolbar > nav {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    overflow-x: auto;
+  }
+  body.technical-edition #main .price-chart-toolbar > nav > a { flex: 0 0 auto; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body.technical-edition { --desk-glass: var(--desk-panel); }
+}
+
+/* The top glint and the lower rim define the glass without filtering its labels. */
+body.technical-edition .terminal-nav a[aria-current="page"],
+body.technical-edition .chart-commandbar [data-open-studies] {
+  color: var(--desk-ink);
+  background: var(--drop-surface);
+  border: 1px solid var(--desk-rim);
+  border-radius: 999px;
+  box-shadow: inset 0 1px var(--desk-shine), inset 0 -2px 3px var(--drop-bottom), 0 3px 8px -3px var(--desk-shadow);
+}
+body.technical-edition #global-search {
+  background: var(--drop-surface) !important;
+  border: 1px solid var(--desk-rim) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px var(--desk-shine), inset 0 -2px 3px var(--drop-bottom), 0 3px 8px -3px var(--desk-shadow);
+  height: 39px !important;
+  gap: 5px;
+  padding-inline: 12px 4px !important;
+}
+body.technical-edition .terminal-search input {
+  background: transparent !important;
+  box-shadow: none;
+}
+body.technical-edition .terminal-search:focus-within { outline: 2px solid var(--glass-focus); outline-offset: 2px; }
+body.technical-edition .terminal-search button {
+  width: 29px;
+  min-width: 29px;
+  height: 29px;
+  min-height: 29px;
+  padding: 0;
+  border-radius: 50% !important;
+}
+.terminal-search-icon {
+  flex: 0 0 11px;
+  width: 11px;
+  height: 11px;
+  position: relative;
+  border: 1.5px solid var(--desk-muted);
+  border-radius: 50%;
+}
+.terminal-search-icon::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  right: -4px;
+  width: 5px;
+  border-top: 1.5px solid var(--desk-muted);
+  rotate: 45deg;
+}
+body.technical-edition .terminal-nav a:not([aria-current="page"]) {border: 1px solid transparent}
+body.technical-edition .terminal-nav a { border-radius: 999px; }
+body.technical-edition .terminal-nav a:focus-visible { outline-offset: -3px; }
+
+body.folio.technical-edition #main .pro-tape {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  border: 0;
+  gap: 8px 14px;
+  margin: 0 0 10px;
+  padding: 0 !important;
+  background: none;
+}
+body.technical-edition .pro-tape .pro-symbol { display: none; }
+body.technical-edition .pro-tape > div:first-child { gap: 8px; }
+body.technical-edition .pro-tape > div > strong {
+  color: var(--desk-ink);
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 650;
+  letter-spacing: -.04em;
+}
+body.technical-edition .quote-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  color: var(--desk-muted);
+  font-size: 11px;
+}
+body.technical-edition .quote-status small { font-size: inherit; margin: 0; }
+.quote-status small:empty { display: none; }
+.quote-audit { margin-inline-start: auto; position: relative; }
+.quote-audit > summary {
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 6px 10px;
+  border: 1px solid var(--desk-line);
+  color: var(--desk-ink);
+  background: var(--desk-panel);
+  font-size: 11px;
+}
+.quote-audit-body {
+  position: absolute;
+  z-index: 20;
+  inset: calc(100% + 6px) 0 auto auto;
+  width: min(380px, calc(100vw - 38px));
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--desk-line);
+  background: var(--desk-panel);
+  box-shadow: 0 8px 24px var(--desk-shadow);
+}
+.quote-audit-body > span { display: block; margin-bottom: 8px; }
+body.technical-edition .quote-audit-body details { margin-block: 8px 0; }
+
+body.folio.technical-edition #main .chart-commandbar {
+  padding-block: 6px;
+  background: var(--desk-toolbar) !important;
+}
+body.technical-edition .chart-commandbar > div:first-child { flex-wrap: wrap; min-width: 0; }
+body.technical-edition .chart-commandbar :is(button, summary) { border-radius: 999px; }
+body.technical-edition .chart-commandbar .chart-options-menu { position: static; }
+body.technical-edition .chart-options-menu > div { left: auto; right: 8px; }
+body.technical-edition .chart-tool-menu > div button:hover { background: var(--desk-toolbar); }
+body.technical-edition .chart-expanded .chart-commandbar { margin: 6px 0; }
+
+@media (max-width: 600px) {
+  body.technical-edition .chart-workspace-head { padding-bottom: 5px; row-gap: 5px; }
+  body.technical-edition .pro-terminal-page { padding-top: 5px; }
+  body.folio.technical-edition #main .pro-tape { gap: 4px 8px; margin-bottom: 8px; }
+  body.technical-edition .quote-status { flex: 1 1 45%; }
+  body.technical-edition .chart-commandbar { justify-content: flex-start; }
+  body.technical-edition .chart-commandbar > div { display: contents; }
+  body.technical-edition #main .chart-commandbar :is(button, summary) { min-height: 30px; }
+  body.technical-edition .market-ticker > a { gap: 2px 7px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body.technical-edition {
+    --drop-fill: var(--desk-toolbar);
+    --drop-top: transparent;
+    --drop-bottom: transparent;
+  }
+}
+
+/* Final review visual consistency & layout stability fixes */
+body.technical-edition { --desk-rail: 204px; }
+body.technical-edition .terminal-header { background: var(--desk-panel); }
+body.technical-edition .actions:has(> label) { align-items: flex-end; }
+body.technical-edition form.actions > button,
+body.technical-edition form.actions > .button { min-height: 36px; }
+body.technical-edition form.actions label:has(input[name="symbols"]) { flex: 1 1 360px; min-width: min(320px, 100%); }
+body.technical-edition .chart-heading .terminal-workspaces[open] { flex: 0 0 auto; }
+body.technical-edition .chart-heading .terminal-workspaces[open] > div {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 28;
+  width: min(320px, calc(100vw - 32px));
+  background: var(--desk-panel);
+  border: 1px solid var(--desk-line);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px var(--desk-shadow);
+}
+body.technical-edition .pro-multichart {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+}
+@media (min-width: 1050px) {
+  body.technical-edition .terminal-header .market-ticker {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    overflow-x: visible;
+  }
+  body.technical-edition .market-ticker > a {
+    min-width: 0;
+    padding: 5px 8px;
+  }
+}
+@media (min-width: 1680px) {
+  body.technical-edition .pro-multichart { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

@@ -1,0 +1,20 @@
+'use strict';
+module.exports = {
+  advanced: () => require('./advanced.cjs'),
+  alphaSnapshot: () => require('./alpha-snapshot.json'),
+  bullish: () => require('../lib/bullish-confirmation.cjs'),
+  holdings: () => require('../lib/institutional-holdings.cjs'),
+  rotation: () => require('../lib/rotation.cjs'),
+  automatic: () => require('../lib/automatic-research.cjs'),
+  original: () => require('../lib/original-financials.cjs'),
+  intel: () => require('../lib/financial-intelligence.cjs'),
+  assurance: () => require('../lib/assurance.cjs'),
+  actions: () => require('../lib/action-reconciliation.cjs'),
+  health: () => require('../lib/data-health.cjs'),
+  governance: () => require('../lib/governance.cjs'),
+  disclosures: () => require('../lib/disclosures.cjs'),
+  oracle: () => require('../oracle/oracle-service.cjs'),
+  tradePlan: () => require('../oracle/trade-plan.cjs'),
+  breakout: () => require('../breakout/breakout-engine.cjs'),
+  singularity: () => require('../singularity/singularity-service.cjs'),
+};

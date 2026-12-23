@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05090C">
+  <meta name="description" content="Samatva Terminal · Company filings, financial statements and market research.">
+  <title>Samatva Terminal · Market desk</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Samatva">
+  <link rel="manifest" href="/manifest.webmanifest?v=d5fb2586563d">
+  <link rel="apple-touch-icon" href="/icons/samatva-192.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/market.bundle.css?v=235786cde881">
+  <meta name="equora-worker" content="/compute-worker.bundle.js?v=cf759914e136">
+  <script defer src="/install.js"></script>
+  <script defer src="/startup.js?v=dfa29f4a8795"></script>
+  <script type="module" src="/workspace.bundle.js?v=cc88c443ce94"></script>
+<style>
+.watch-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding-right:8px;border-bottom:1px solid var(--t-rule,#303844)}
+.watch-row .quote-pick{min-width:0;width:100%;overflow-wrap:anywhere}
+.watch-row .watch-chart{display:flex;align-items:center;justify-content:center;min-width:68px;min-height:44px;padding:0 7px;color:var(--t-accent,#ffbe54);border:1px solid var(--t-rule,#36404a);font-size:13px;font-weight:600;text-decoration:none;border-radius:6px}
+.watch-chart:active{background:var(--t-even,#24303a)}
+@media(max-width:899px){body[data-route="watch-quotes"] .folio-quote-layout{display:block!important}body[data-route="watch-quotes"] .price-study{display:none!important}.watch-row .quote-pick{grid-template-columns:minmax(0,1fr) auto!important;padding:8px!important}}
+[data-install][hidden]{display:none!important}
+@media(max-width:899px){
+.ab-cmdk-btn[data-install]{display:none!important}
+#workspace-launcher button,.terminal-dock a,.terminal-dock button,.fund-find button,.report-tabs button{min-height:44px}
+input[type=search],.fund-find input,.conv-audit-form input{font-size:16px!important}
+body .terminal-dock:not([hidden]){grid-template-columns:repeat(5,minmax(0,1fr))!important;padding-bottom:env(safe-area-inset-bottom,0px)}
+#main{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+}
+@media(display-mode:standalone){[data-install]{display:none!important}body{padding-top:env(safe-area-inset-top,0px)}}
+</style></head>
+<body class="abyss-edition technical-edition">
+  <a class="skip" href="#main">Skip to workspace</a>
+  <div class="technical-app">
+    <aside class="folio-rail"><a class="folio-wordmark" href="#desk" aria-label="Samatva Terminal home"><img class="folio-logo" src="/favicon.svg" width="36" height="36" alt=""><span>Samatva<small>Terminal</small></span></a><button class="rail-toggle" type="button" aria-controls="desktop-nav" aria-expanded="true"><span aria-hidden="true">«</span><span>Collapse workspace</span></button><nav id="desktop-nav" aria-label="Desktop workspaces"></nav><footer></footer></aside>
+    <header class="terminal-header">
+      <div class="terminal-brand">
+        <button type="button" id="ab-mobile-menu" class="ab-mobile-menu" aria-label="All workspaces" aria-haspopup="dialog" aria-controls="workspace-launcher">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h13M2.5 9h13M2.5 13.5h13"/></svg>
+        </button>
+        <a class="brand-lockup" href="#desk" aria-label="Samatva Terminal home">
+          <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="brandG" x1="12%" y1="8%" x2="72%" y2="70%">
+                <stop offset="0%" stop-color="#F6E2A6"/>
+                <stop offset="52%" stop-color="#DBB35D"/>
+                <stop offset="100%" stop-color="#9A7228"/>
+              </linearGradient>
+              <linearGradient id="brandJ" x1="88%" y1="92%" x2="28%" y2="30%">
+                <stop offset="0%" stop-color="#0E6346"/>
+                <stop offset="55%" stop-color="#27B984"/>
+                <stop offset="100%" stop-color="#5CE5B5"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 7 L47 22 L39.5 25.3 C35.7 21.5 29.7 21.7 26.8 25.8 C24.6 28.9 25.9 32.7 30 35.1 L35.2 38.1 L28.5 45.7 L11.5 28.7 C10.4 27.6 10.4 25.9 11.5 24.8 Z" fill="url(#brandG)"/>
+            <path d="M32 57 L17 42 L24.5 38.7 C28.3 42.5 34.3 42.3 37.2 38.2 C39.4 35.1 38.1 31.3 34 28.9 L28.8 25.9 L35.5 18.3 L52.5 35.3 C53.6 36.4 53.6 38.1 52.5 39.2 Z" fill="url(#brandJ)"/>
+          </svg>
+          <span class="brand-text">
+            <span class="brand-name">Samatva</span>
+            <span class="brand-sub">Terminal</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="search-slot">
+        <button class="rx-opener" data-research-drawer="wire" aria-label="Activity and flow wire" title="Activity &amp; flow wire"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12h5l3-8 6 16 3-8h5"/></svg></button>
+        <button type="button" class="mobile-find" aria-label="Search symbols" aria-expanded="false" aria-controls="global-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button><form id="global-search" class="terminal-search" role="search">
+          <svg class="search-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+          <input id="global-symbol" size="1" aria-label="Search companies" placeholder="Search symbol, company…" maxlength="60" autocomplete="off">
+          <button type="submit" aria-label="Open chart" title="Open symbol">↵</button>
+        </form>
+        <button type="button" id="ab-cmdk-trigger" class="ab-cmdk-btn" aria-label="Open command palette" title="Command palette (Ctrl/Cmd+K)"><span>Jump</span><kbd>⌘K</kbd></button>
+        <button type="button" data-install class="ab-cmdk-btn">Install</button>
+        <button type="button" id="equora-guide" class="ab-cmdk-btn" aria-haspopup="dialog">Guide</button>
+        <button type="button" id="appearance-open" class="header-settings" aria-label="Appearance settings" aria-haspopup="dialog" title="Theme & density"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg><span>Appearance</span></button>
+        <button type="button" id="equora-account" class="ab-cmdk-btn" hidden>Sign in</button>
+      </div>
+
+      <div class="terminal-market">
+        <span class="terminal-market-label">NSE / BSE</span>
+        <div class="market-ticker" role="region" aria-label="Index ticker" data-market-ticker></div>
+      </div>
+      <div class="folio-location"><span data-current-section></span><i>›</i><strong data-current-page></strong></div>
+    </header>
+    <dialog id="rx-drawer" class="rx" aria-labelledby="rx-title"></dialog>
+    <dialog id="appearance-dialog" class="settings-sheet" aria-labelledby="appearance-title">
+      <header><div class="settings-title-wrap"><h2 id="appearance-title">Display &amp; Appearance</h2><small>Synced across charts, tables &amp; workspaces</small></div><form method="dialog"><button aria-label="Close appearance">×</button></form></header>
+      <div class="settings-content">
+        <div class="settings-section">
+          <h3>Color theme</h3>
+          <div class="theme-swatches" role="group" aria-label="Workspace theme">
+            <button type="button" data-ab-theme="light"><i><b></b><u></u></i><span>Canvas</span><small>Light</small></button>
+            <button type="button" data-ab-theme="paper"><i><b></b><u></u></i><span>Paper</span><small>Warm</small></button>
+            <button type="button" data-ab-theme="dark"><i><b></b><u></u></i><span>Dusk</span><small>Dark</small></button>
+            <button type="button" data-ab-theme="black"><i><b></b><u></u></i><span>Black</span><small>OLED</small></button>
+            <button type="button" data-ab-theme="aurora"><i><b></b><u></u></i><span>Aurora</span><small>Slate</small></button>
+          </div>
+        </div>
+        <div class="settings-split">
+          <div class="settings-section">
+            <h3>Table &amp; row density</h3>
+            <div class="density-options" role="group" aria-label="Table density">
+              <button type="button" data-density-choice="comfortable">Comfortable</button>
+              <button type="button" data-density-choice="compact">Compact</button>
+            </div>
+          </div>
+          <div class="settings-section">
+            <h3>Typography</h3>
+            <div class="density-options" role="group" aria-label="Interface font">
+              <button type="button" data-ab-font="inter">Inter</button>
+              <button type="button" data-ab-font="plex">IBM Plex</button>
+              <button type="button" data-ab-font="system">System</button>
+            </div>
+          </div>
+        </div>
+        <div class="settings-split">
+          <div class="settings-section">
+            <h3>Signal palette</h3>
+            <div class="density-options" role="group" aria-label="Signal color palette">
+              <button type="button" data-cb-choice="standard">Standard</button>
+              <button type="button" data-cb-choice="cb">Colorblind-safe</button>
+            </div>
+          </div>
+          <div class="settings-section">
+            <h3>Motion &amp; waves</h3>
+            <div class="density-options" role="group" aria-label="Animation preference">
+              <button type="button" data-motion-choice="normal">Standard</button>
+              <button type="button" data-motion-choice="reduced">Reduced</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="equora-account-dialog" class="chart-library" aria-labelledby="equora-account-title">
+      <div class="chart-library-head"><h2 id="equora-account-title">Samatva Terminal account</h2><form method="dialog"><button aria-label="Close account panel">×</button></form></div>
+      <p role="status" aria-live="polite"></p><div data-account-controls></div>
+      <p class="small">When signed in with Google (365-day sticky session), your watchlists, chart drawings, and workspace preferences automatically sync across all your devices.</p>
+    </dialog>
+    <dialog id="equora-guide-dialog" class="chart-library equora-guide" aria-labelledby="equora-guide-title">
+      <div class="chart-library-head"><h2 id="equora-guide-title">Your first Samatva Terminal session</h2><form method="dialog"><button aria-label="Close research guide">×</button></form></div>
+      <p>Beyond Charts. Pure Statistical Edge. Follow broad participation to mathematical setup verification.</p>
+      <ol>
+        <li><a href="#market-breadth">Check Market Breadth</a><p>Pick a universe and compare advancing and declining stocks. Check coverage and the timestamp before interpreting the numbers.</p></li>
+        <li><a href="#rotation">Compare sectors</a><p>Find one leading sector and one lagging sector. Compare them over the same period and check how recent the data is.</p></li>
+        <li><a href="#technicals?symbol=RELIANCE&amp;frame=daily">Inspect a daily chart</a><p>Use RELIANCE as a practice symbol. Check the RVOL key and find a completed bar at or above 2× if you’re using the default threshold. Compare the close with a recent price level.</p></li>
+        <li><a href="#fundamentals">Research a company</a><p>Review statements, ownership and official filings, then compare peers.</p></li>
+      </ol>
+      <p>Your Google Sign-In session renews automatically while active and unlocks your research workspace.</p>
+    </dialog>
+
+    <dialog id="workspace-launcher" class="workbench-sheet" aria-labelledby="workspace-launcher-title">
+      <header class="workbench-sheet-head"><h2 id="workspace-launcher-title">All workspaces</h2><form method="dialog"><button aria-label="Close workspace menu">×</button></form></header>
+      <nav id="terminal-nav" class="terminal-nav" aria-label="All workspaces">
+      <div class="nav-group" data-nav-group="Workspace"><div class="nav-group-label">Workspace</div>
+<a href="#desk" data-destination="desk"><span class="nav-label">Market desk</span></a>
+<a href="#fundamentals" data-destination="fundamentals"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 20h18M6 16v-5m5 5V5m5 11V8"/></svg><span class="nav-label">Companies</span></a>
+<a href="#business" data-destination="business"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg><span class="nav-label">Filings &amp; peers</span></a>
+<a href="#technicals" data-destination="technicals"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17V7m-2 3h4v4H3zm7 7V9m-2 3h4v5H8zm7 2V4m-2 4h4v6h-4z"/></svg><span class="nav-label">Charts</span></a>
+<a href="#watch-quotes" data-destination="watch-quotes"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="nav-label">Watchlist</span></a>
+</div>
+<div class="nav-group" data-nav-group="Trading tools"><div class="nav-group-label">Trading tools</div><a href="#conviction" data-destination="conviction"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 19V9m6 10V5m6 14v-6m6 6V3"/></svg><span class="nav-label">Conviction Engine</span></a>
+<a href="#breakout-radar" data-destination="breakout-radar"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 18l7-8 5 4 8-11m-7 0h7v7"/></svg><span class="nav-label">Breakout &amp; pullback</span></a>
+<a href="#compounders" data-destination="compounders"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 20l5-6 4 3 7-11M15 6h5v5"/></svg><span class="nav-label">Compounders (&gt;1Y)</span></a>
+<a href="#strategy-backtest" data-destination="strategy-backtest"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18M6 14l4-6 5 7 6-9"/></svg><span class="nav-label">Strategy backtest</span></a>
+<a href="#journal" data-destination="journal"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18M6 14l4-6 5 7 6-9"/></svg><span class="nav-label">Research journal</span></a>
+</div>
+<div class="nav-group" data-nav-group="Markets"><div class="nav-group-label">Markets</div>
+<a href="#market-breadth" data-destination="market-breadth"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 15v-4m5 4V7m5 8v-6"/></svg><span class="nav-label">Breadth</span></a>
+<a href="#rotation" data-destination="rotation"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg><span class="nav-label">Sector rotation</span></a>
+<a href="#money-flow" data-destination="money-flow"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9c3.5-5 5.5 5 9 0s5.5 5 9 0M3 16c3.5-5 5.5 5 9 0s5.5 5 9 0"/></svg><span class="nav-label">Money flow</span></a>
+<a href="#derivatives" data-destination="derivatives" hidden><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12h16M7 6l5 6-5 6m10-12l-5 6 5 6"/></svg><span class="nav-label">Derivatives</span></a>
+</div>
+<div class="nav-group" data-nav-group="Disclosures"><div class="nav-group-label">Disclosures</div>
+<a href="#exchange-of-hands" data-destination="exchange-of-hands"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 7h19l-5-5m6 15H3l5 5"/></svg><span class="nav-label">Ownership changes</span></a>
+<a href="#connections" data-destination="connections"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg><span class="nav-label">Data sources</span></a>
+</div>
+<div class="nav-mobile-tools">
+        <div class="nav-mobile-actions">
+          <button type="button" id="mobile-drawer-cmdk" class="chip">⌘K Palette</button>
+          <button type="button" data-install class="chip">Install Samatva</button>
+          <button type="button" id="mobile-drawer-guide" class="chip">Guide</button>
+          <button type="button" id="mobile-appearance-open" class="chip" aria-haspopup="dialog">Appearance</button>
+          <a href="#legal" class="chip">Disclaimer</a>
+        </div>
+        
+      </div>
+      </nav>
+    </dialog>
+
+    <div class="terminal-workspace">
+      <div class="terminal-location" id="terminal-location" hidden>
+        <div class="terminal-breadcrumb"><span data-location-group></span><span data-location-name aria-live="polite"></span></div>
+        <nav class="terminal-related" aria-label="Workspace tabs"></nav>
+      </div>
+      <main id="main" tabindex="-1"><div class="loading">Opening your workspace…</div></main>
+    </div>
+
+    <nav class="terminal-dock" aria-label="Quick workspaces" hidden>
+      <a href="#desk" data-destination="desk">Desk</a>
+      <a href="#technicals" data-destination="technicals">Charts</a>
+      <a href="#watch-quotes" data-destination="watch-quotes">Watchlist</a>
+    </nav>
+
+    <footer class="terminal-footer">
+      <span>Samatva Terminal · Educational &amp; Quantitative Research · <a href="#legal" class="footer-legal-link">Terms &amp; Disclaimer</a></span>
+      <div class="ab-footer-controls">
+        <span class="ab-foot-hint">Ctrl+K jump · / symbol search · [ workspaces</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="ab-cmdk" aria-label="Command palette">
+    <div class="cmdk-head">
+      <input id="ab-cmdk-input" aria-label="Type a command or NSE symbol" placeholder="Jump to workspace, symbol (e.g. TCS), or theme…" autocomplete="off">
+      <button type="button" id="ab-cmdk-close" class="ab-cmdk-btn" aria-label="Close command palette">ESC</button>
+    </div>
+    <div id="ab-cmdk-list" class="cmdk-list" role="listbox"></div>
+    <div class="cmdk-foot">
+      <span>↑↓ Navigate · ↵ Execute · ESC Close</span>
+      <span>SAMATVA TERMINAL</span>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="modal">
+    <div class="modal-pad">
+      <h2 id="confirm-title">Confirm change</h2>
+      <p id="confirm-body"></p>
+      <div class="modal-actions">
+        <button id="confirm-cancel">Cancel</button>
+        <button id="confirm-ok" class="primary">Confirm</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

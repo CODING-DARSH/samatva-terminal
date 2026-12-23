@@ -1,0 +1,1 @@
+var n=new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"});function i(e,t=Date.now()){return!Number.isFinite(e)||e<=0||e>t?"Exchange snapshot \xB7 Timestamp unavailable":(t-e<18e4?"Recent exchange snapshot":"Last reported exchange snapshot")+" \xB7 "+n.format(e)+" IST"}export{i as a};

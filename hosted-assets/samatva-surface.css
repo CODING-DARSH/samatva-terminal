@@ -1,0 +1,148 @@
+/* Shared with the Samatva site. Keep the alternate palettes and font controls. */
+html[data-theme]{--sv-gold:#e7c17e;--sv-mint:#55e1b3;--ab-r-sm:6px;--ab-r-md:9px;--ab-r-lg:14px}
+html:is([data-theme=light],[data-theme=paper]){--sv-gold:#8b6119;--sv-mint:#006c52}
+html[data-theme=black]{--sv-gold:#e9c580;--sv-mint:#4ce6b5;--ab-accent:#4ce6b5;--ab-accent-ink:#04120e;--ab-accent-soft:#0d2922;--ab-accent-line:#246350;--t-focus:var(--sv-gold);--t-accent:var(--sv-mint);--t-selected:#0d2922}
+html[data-theme=aurora]{--sv-gold:#ebc98a;--sv-mint:#5be4c3;--ab-accent:#5be4c3;--ab-accent-ink:#041214;--ab-accent-soft:#0e2a34;--ab-accent-line:#235b6b;--t-focus:var(--sv-gold);--t-accent:var(--sv-mint);--t-selected:#0e2a34}
+html:is([data-theme=dark],[data-theme=black],[data-theme=aurora]):not([data-cb-palette=cb]){--ab-bull:#22c55e;--ab-bear:#ef4444;--t-up:#22c55e;--t-down:#ef4444;--ab-pos:#22c55e;--ab-neg:#ef4444;--ab-bull-soft:rgba(34,197,94,.14);--ab-bear-soft:rgba(239,68,68,.14)}
+html:is([data-theme=light],[data-theme=paper]):not([data-cb-palette=cb]){--ab-bull:#15803d;--ab-bear:#dc2626;--t-up:#15803d;--t-down:#dc2626;--ab-pos:#15803d;--ab-neg:#dc2626;--ab-bull-soft:rgba(21,128,61,.11);--ab-bear-soft:rgba(220,38,38,.10)}
+html[data-cb-palette=cb]{--ab-bull:#009e73;--ab-bear:#d55e00;--t-down:#d55e00;--t-up:#009e73}
+html:is([data-theme=dark],[data-theme=black],[data-theme=aurora])[data-cb-palette=cb]{--ab-bull:#56b4e9;--ab-bear:#e69f00;--t-down:#e69f00;--t-up:#56b4e9}
+html[data-theme=dark]{
+ --ab-accent:var(--sv-mint);--ab-accent-ink:#061612;--ab-accent-soft:#13332e;--ab-accent-line:#296854;--t-focus:var(--sv-gold);
+ --ab-bg-floor:#070d10;--ab-bg-surface:#0c1519;--ab-bg-elevated:#101e22;--ab-bg-interactive:#182a2f;
+ --ab-hairline:#233037;--ab-hairline-strong:#3a5055;--ab-ink-primary:#f0f5f4;--ab-ink-secondary:#c5d3d6;--ab-ink-muted:#a3b1b7;
+ --t-rule:#233037;--t-head:#101d21;--t-odd:#0c1519;--t-even:#0e191d;--t-text:#ecf3f3;--t-soft:#a8b9be;--t-selected:#13332e;--t-accent:var(--sv-mint);
+ --chart-bg:#0c1519;--chart-text:#b9caca;--chart-grid:rgba(160,193,196,.12)
+}
+html[data-theme=dark]:not([data-cb-palette=cb]){--ab-bull:#22c55e;--ab-bear:#ef4444;--t-up:#22c55e;--t-down:#ef4444}
+html[data-theme] .technical-app .folio-rail nav h2{color:var(--ab-ink-muted);font:500 10px/1.4 var(--desk-mono);letter-spacing:.11em;text-transform:uppercase}
+html[data-theme] .technical-app .folio-rail nav a{border-radius:8px;font-family:var(--ab-font-sans)}
+html[data-theme] .technical-app .folio-rail nav a[aria-current=page]{box-shadow:none;background:color-mix(in srgb,var(--sv-mint) 11%,transparent);color:var(--sv-mint)}
+html[data-theme] .technical-app :is(.terminal-header,.folio-rail,.terminal-dock){background:var(--ab-bg-floor);border-color:var(--t-rule)}
+html[data-theme] .technical-app .terminal-dock a[aria-current=page]{color:var(--sv-mint);background:var(--t-selected);border-radius:9px}
+html[data-theme] .technical-app .terminal-header :is(button,input,.search-slot){border-radius:8px}
+html[data-theme] .technical-app .terminal-market .market-ticker a span{color:var(--ab-ink-secondary);font-family:var(--ab-font-sans)}
+main#main .sv-mast{
+ position:relative;isolation:isolate;border:0;border-bottom:1px solid var(--t-rule);background:none;
+ padding:12px 0 18px;margin:0 0 16px;min-height:88px;box-sizing:border-box;align-items:center
+}
+main#main .sv-mast h1{font:610 clamp(28px,2.6vw,40px)/1.12 var(--ab-font-sans);color:var(--ab-ink-primary);letter-spacing:-.053em}
+main#main .sv-mast h1 em{font:italic 1.08em/1 Georgia,serif;color:var(--sv-gold);letter-spacing:-.055em}
+main#main .sv-mast :is(.eyebrow,.folio-kicker,.lens-kicker,.pro-eyebrow){
+ display:flex;align-items:center;gap:10px;font:500 10.5px/1.35 var(--desk-mono);letter-spacing:.12em;
+ text-transform:uppercase;color:var(--sv-mint);margin-bottom:8px
+}
+main#main .sv-mast :is(.eyebrow,.folio-kicker,.lens-kicker,.pro-eyebrow)::before{content:"";width:28px;height:1px;background:currentColor}
+main#main .sv-mast :is(.subtitle,.rx-note,p){max-width:70ch;color:var(--ab-ink-muted);margin:7px 0 0;line-height:1.5}
+.sv-landscape{position:absolute;inset:0 0 0 auto;width:45%;z-index:-1;pointer-events:none;opacity:.44;mask-image:linear-gradient(90deg,transparent,#000 55%,#0007)}
+.sv-landscape canvas{display:block;width:100%;height:100%}
+main#main .sv-mast:not(.folio-title) :is(.actions,a:not(.btn),button:not(.primary),select){background-color:var(--ab-bg-floor);border-radius:7px}
+main#main .sv-mast.folio-title{min-height:206px;padding:20px 6px 24px;margin:0;display:flex}
+main#main .sv-mast.folio-title h1{font-size:clamp(44px,4.4vw,68px);margin:0;letter-spacing:-.062em}
+main#main .sv-mast.folio-title time{display:block;font:12px/1.5 var(--desk-mono);margin-top:8px;color:var(--ab-ink-muted)}
+.folio-title .sv-landscape{width:65%;opacity:1;mask-image:linear-gradient(90deg,transparent,#000 26%);z-index:0}
+main#main .folio-title>div:first-child{position:relative;z-index:1}
+main#main .sv-landscape button:not([hidden]){display:grid;place-items:center;position:absolute;right:4px;bottom:10px;padding:0;border:1px solid var(--ab-hairline-strong);width:32px;min-height:32px;height:32px;border-radius:50%;color:var(--ab-ink-secondary);background:var(--ab-bg-floor);pointer-events:auto;cursor:pointer}
+.sv-launch{display:flex;align-items:center;gap:18px;margin-top:17px}
+main#main .sv-launch a{display:inline-flex;align-items:center;gap:10px;min-height:38px;color:var(--ab-ink-primary);font:600 13px/1.25 var(--ab-font-sans);text-decoration:none}
+main#main .sv-launch a:first-child{padding-inline:15px;background:var(--sv-mint);color:var(--ab-bg-floor);border-radius:7px}
+main#main .sv-launch a span{font-size:16px}
+main#main .sv-launch a:hover span{translate:2px -2px}
+main#main :is(.card,.price-study,.desk-rail-panel,.folio-tools>div>a,.em-detail,.rx-box,.le-panel,.sv-tiles button){border-radius:13px;border-color:var(--t-rule);box-shadow:none}
+main#main :is(.card-head,.desk-pulse-card>header,.desk-rail-panel>header){border-radius:12px 12px 0 0;background:var(--ab-bg-surface);padding:12px 14px}
+main#main :is(.card-head h2,.desk-pulse-card h3,.folio-tools h2,.em-detail h3){font:600 15px/1.35 var(--ab-font-sans);letter-spacing:-.025em;color:var(--ab-ink-primary)}
+main#main .folio-tools h2{font-size:21px;margin-block:22px 14px}
+main#main .folio-tools>div>a{padding:16px;display:block;background:var(--ab-bg-surface)}
+main#main .folio-tools strong{font:600 14px/1.45 var(--ab-font-sans);color:var(--sv-mint)}
+main#main .folio-tools small{display:block;margin-top:5px;color:var(--ab-ink-muted)}
+main#main :is(.report-tabs,.em-tabs,.desk-panel-tabs,.rx-tabs) button{border:0;background:transparent;color:var(--ab-ink-muted);border-radius:0;font:550 13px/1.4 var(--ab-font-sans)}
+main#main :is(.report-tabs,.em-tabs,.desk-panel-tabs,.rx-tabs) button:is([aria-selected=true],[aria-pressed=true]){color:var(--sv-mint);background:none;box-shadow:inset 0 -2px currentColor}
+main#main .table-wrap table thead th{color:var(--ab-ink-secondary)!important;font:600 12px/1.45 var(--ab-font-sans)}
+main#main .sv-status{margin:6px 0 10px}
+@media(max-width:850px){
+ main#main .sv-mast{min-height:70px;padding:8px 0 14px}
+ main#main .sv-mast h1{font-size:26px}
+ .sv-mast:not(.folio-title) .sv-landscape{opacity:.32;max-height:76px;mask-image:linear-gradient(90deg,transparent,#000 85%);width:38%}
+ main#main .mf-head.sv-mast{display:grid;grid-template-columns:1fr auto;gap:10px 15px}
+ main#main .mf-head.sv-mast h1{grid-column:1/-1}
+ main#main .mf-head.sv-mast a{justify-self:start}
+ main#main .mf-head.sv-mast .sv-landscape{max-height:52px;width:53%;opacity:.64}
+ main#main .page-head.sv-mast .subtitle{background:var(--ab-bg-floor)}
+
+ main#main .sv-mast.folio-title{padding:12px 0 0;display:block}
+ main#main .sv-mast.folio-title h1{font-size:42px}
+ main#main .folio-title .sv-landscape{position:relative;width:100%;height:clamp(116px,32vw,155px);mask-image:none;margin-top:4px}
+ main#main .sv-mast.folio-title time{margin-top:4px;font-size:11px}
+ .sv-launch{margin-top:12px;gap:14px}
+ main#main .sv-launch a{min-height:40px;gap:6px;font-size:12px}
+ main#main .sv-mast :is(.eyebrow,.folio-kicker,.lens-kicker,.pro-eyebrow){font-size:10px;letter-spacing:.08em}
+ main#main :is(.card-head,.desk-pulse-card>header,.desk-rail-panel>header){padding:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes sv-arrival{from{opacity:.2;translate:0 14px}to{opacity:1;translate:0 0}}
+ @keyframes sv-fade{from{opacity:.05}to{opacity:1}}
+ html[data-motion=normal] main#main .sv-mast.sv-on h1{animation:sv-arrival .48s cubic-bezier(.2,.8,.2,1)}
+ html[data-motion=normal] main#main .sv-on .sv-landscape canvas{animation:sv-fade .65s ease-out}
+ html[data-motion=normal] :is(.folio-rail a,.terminal-dock a,.sv-launch span){transition:color .18s,background-color .2s,translate .2s}
+ html[data-motion=normal] main#main .folio-tools>div>a:hover{border-color:var(--sv-mint);translate:0 -2px}
+ html[data-motion=normal] main#main .folio-tools>div>a{transition:translate .2s,border-color .2s}
+}
+@media print{.sv-landscape,.sv-launch{display:none!important}}
+
+main#main .price-study.has-index-picker .study-index-tabs button{border:0;border-radius:0;background:none;color:var(--ab-ink-muted);font-family:var(--ab-font-sans);min-height:32px}
+main#main .price-study.has-index-picker .study-index-tabs button[aria-selected=true]{color:var(--sv-mint);box-shadow:inset 0 -2px currentColor}
+main#main .price-study .study-ranges button{min-height:27px;font-size:12px}
+@media(max-width:899px){
+ main#main :is(.report-tabs,.em-tabs,.desk-panel-tabs,.rx-tabs) button{min-height:44px}
+ main#main .price-study .study-ranges button{min-height:44px;min-width:44px}
+ main#main .sv-launch a{min-height:44px}
+}
+html[data-motion=reduced] main#main *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+
+.sv-feedback{position:fixed;pointer-events:none;z-index:2147483646;opacity:0}
+main#main .sv-illustrated.sv-mast{padding-right:36%;min-height:132px;flex-wrap:wrap;gap:12px}
+main#main .sv-illustrated.sv-mast>.sv-landscape{
+ position:absolute;inset:0 0 8px auto;width:35%;height:auto;max-height:none;mask-image:none;opacity:1;z-index:0
+}
+main#main .sv-illustrated.sv-mast .sv-landscape canvas{width:calc(100% - 32px);mask-image:linear-gradient(90deg,transparent,black 14%,black 91%,transparent)}
+main#main .sv-illustrated.sv-mast .sv-landscape button:not([hidden]){top:50%;right:0;translate:0 -50%;font-size:11px;opacity:.84;min-width:32px;border-radius:50%}
+main#main .sv-illustrated.sv-mast>div:not(.sv-landscape){min-width:0;max-width:100%}
+@media(max-width:1000px){
+ main#main .sv-illustrated.sv-mast{padding-right:0;padding-bottom:12px;min-height:64px}
+ main#main .sv-illustrated.sv-mast>.sv-landscape{
+  inset:0 0 auto auto;width:clamp(112px,41%,220px);height:60px;
+  opacity:.96;mask-image:none;
+ }
+ main#main .sv-illustrated.sv-mast .sv-landscape canvas{
+  mask-image:linear-gradient(90deg,transparent,#000 20%,#000 92%,transparent);
+ }
+ main#main .sv-illustrated.sv-mast .sv-landscape button:not([hidden]){
+  opacity:1;color:var(--ab-ink-primary);border-color:var(--sv-mint);
+ }
+ main#main .sv-illustrated.sv-mast :is(h1,.eyebrow,.subtitle){position:relative;z-index:1}
+ main#main .sv-illustrated.sv-mast h1{text-shadow:0 1px 3px var(--ab-bg-floor),0 0 9px var(--ab-bg-floor)}
+ 
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes sv-sweep{0%,18%{background-position:110% 0}82%,100%{background-position:-10% 0}}
+ html[data-motion=normal] .chart-heading .sv-sweep{background-image:linear-gradient(115deg,transparent 39%,#55e1b377 50%,transparent 61%);background-size:300% 100%;animation:sv-sweep 4s ease-in-out infinite}
+ html[data-motion=normal] main#main :is([data-flow-view],[data-conv-tab],[role=tab]){transition:background-color .22s,color .22s,box-shadow .28s}
+ @media(hover:hover){
+  html[data-motion=normal] .folio-rail nav a:hover .nav-ic{translate:2px 0}
+  html[data-motion=normal] .folio-rail .nav-ic{transition:translate .22s ease-out}
+ }
+}
+
+
+/* Follow the scroll position continuously, independently of the canvas draw loop. */
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  @keyframes sv-drift{from{translate:0 -7%}to{translate:0 8%}}
+  html[data-motion=normal]:not([data-art-paused]) main#main .sv-landscape{view-timeline:--landscape block;overflow:clip}
+  html[data-motion=normal]:not([data-art-paused]) main#main .sv-on .sv-landscape canvas{
+   animation:sv-fade .65s ease-out,sv-drift linear both;
+   animation-timeline:auto,--landscape;
+   animation-range:normal,cover 0% cover 100%
+  }
+ }
+}

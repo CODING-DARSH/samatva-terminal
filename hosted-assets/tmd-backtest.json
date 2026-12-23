@@ -1,0 +1,358 @@
+{
+  "dataset": "452 NSE equities (2023-10-13 to 2026-12-17)",
+  "costAssumption": "40 bp round-trip, next-open causal execution, non-overlapping per symbol",
+  "caveat": "Does NOT backtest fundamental/forensic ratios (CFO/PAT, CWIP, Debtor Days) or PIT insider buying \u2014 no 5\u201310Y point-in-time historical fundamental archive exists across 2,200+ NSE stocks.",
+  "q9_vcp_contraction": {
+    "All Stage-2 20D Breakouts (Control)": {
+      "10d": {
+        "n": 3831,
+        "mean": 0.31,
+        "median": -0.28,
+        "winPct": 48.3,
+        "excessMean": -0.11,
+        "pf": 1.11,
+        "mfe": 6.42,
+        "mae": -5.91
+      },
+      "20d": {
+        "n": 3777,
+        "mean": 1.42,
+        "median": 0.22,
+        "winPct": 51.0,
+        "excessMean": 0.32,
+        "pf": 1.41,
+        "mfe": 9.61,
+        "mae": -7.78
+      },
+      "40d": {
+        "n": 3684,
+        "mean": 3.05,
+        "median": 0.88,
+        "winPct": 52.7,
+        "excessMean": 1.03,
+        "pf": 1.66,
+        "mfe": 14.4,
+        "mae": -10.38
+      }
+    },
+    "Prior Single-Candle >=60% Contraction": {
+      "10d": {
+        "n": 286,
+        "mean": 0.32,
+        "median": -0.77,
+        "winPct": 46.5,
+        "excessMean": -0.02,
+        "pf": 1.11,
+        "mfe": 6.65,
+        "mae": -6.07
+      },
+      "20d": {
+        "n": 283,
+        "mean": 2.34,
+        "median": -0.12,
+        "winPct": 49.5,
+        "excessMean": 1.1,
+        "pf": 1.68,
+        "mfe": 10.58,
+        "mae": -8.26
+      },
+      "40d": {
+        "n": 273,
+        "mean": 4.62,
+        "median": 3.11,
+        "winPct": 55.7,
+        "excessMean": 2.22,
+        "pf": 2.04,
+        "mfe": 16.58,
+        "mae": -10.79
+      }
+    },
+    "Prior Tight ATR (<=0.90x 20D avg)": {
+      "10d": {
+        "n": 1365,
+        "mean": -0.25,
+        "median": -0.74,
+        "winPct": 46.4,
+        "excessMean": -0.41,
+        "pf": 0.92,
+        "mfe": 6.21,
+        "mae": -6.19
+      },
+      "20d": {
+        "n": 1335,
+        "mean": 0.99,
+        "median": -0.25,
+        "winPct": 49.4,
+        "excessMean": 0.23,
+        "pf": 1.28,
+        "mfe": 9.44,
+        "mae": -8.18
+      },
+      "40d": {
+        "n": 1324,
+        "mean": 3.08,
+        "median": 0.11,
+        "winPct": 50.4,
+        "excessMean": 1.22,
+        "pf": 1.61,
+        "mfe": 14.94,
+        "mae": -11.08
+      }
+    },
+    "Prior 5D Volume Dry-Up (<=0.85x)": {
+      "10d": {
+        "n": 1825,
+        "mean": 0.21,
+        "median": -0.19,
+        "winPct": 48.6,
+        "excessMean": -0.17,
+        "pf": 1.07,
+        "mfe": 6.42,
+        "mae": -5.88
+      },
+      "20d": {
+        "n": 1792,
+        "mean": 1.62,
+        "median": 0.28,
+        "winPct": 51.3,
+        "excessMean": 0.58,
+        "pf": 1.46,
+        "mfe": 9.73,
+        "mae": -7.81
+      },
+      "40d": {
+        "n": 1753,
+        "mean": 3.47,
+        "median": 1.03,
+        "winPct": 53.6,
+        "excessMean": 1.34,
+        "pf": 1.79,
+        "mfe": 14.59,
+        "mae": -10.25
+      }
+    },
+    "Full Multi-Leg VCP (Range+ATR+Vol+HL)": {
+      "10d": {
+        "n": 416,
+        "mean": -0.22,
+        "median": -0.95,
+        "winPct": 44.7,
+        "excessMean": -0.47,
+        "pf": 0.93,
+        "mfe": 6.09,
+        "mae": -6.2
+      },
+      "20d": {
+        "n": 409,
+        "mean": 1.23,
+        "median": -0.33,
+        "winPct": 49.1,
+        "excessMean": 0.22,
+        "pf": 1.33,
+        "mfe": 9.62,
+        "mae": -8.13
+      },
+      "40d": {
+        "n": 401,
+        "mean": 3.44,
+        "median": 0.32,
+        "winPct": 50.9,
+        "excessMean": 1.04,
+        "pf": 1.75,
+        "mfe": 14.55,
+        "mae": -10.78
+      }
+    }
+  },
+  "q2_tight_range_absorption": {
+    "Any High RVOL >=1.5x (Control)": {
+      "10d": {
+        "n": 12059,
+        "mean": 0.21,
+        "median": -0.4,
+        "winPct": 47.4,
+        "excessMean": -0.29,
+        "pf": 1.08,
+        "mfe": 6.13,
+        "mae": -5.63
+      },
+      "20d": {
+        "n": 11904,
+        "mean": 1.2,
+        "median": 0.21,
+        "winPct": 50.8,
+        "excessMean": 0.12,
+        "pf": 1.36,
+        "mfe": 9.14,
+        "mae": -7.49
+      },
+      "40d": {
+        "n": 11534,
+        "mean": 2.55,
+        "median": 0.6,
+        "winPct": 52.0,
+        "excessMean": 0.69,
+        "pf": 1.57,
+        "mfe": 13.6,
+        "mae": -10.11
+      }
+    },
+    "Tight-Range Absorption (High CL >=0.55)": {
+      "10d": {
+        "n": 524,
+        "mean": 0.03,
+        "median": -0.21,
+        "winPct": 48.3,
+        "excessMean": -0.61,
+        "pf": 1.01,
+        "mfe": 5.79,
+        "mae": -5.15
+      },
+      "20d": {
+        "n": 514,
+        "mean": 1.22,
+        "median": 0.58,
+        "winPct": 53.5,
+        "excessMean": -0.01,
+        "pf": 1.39,
+        "mfe": 8.65,
+        "mae": -6.96
+      },
+      "40d": {
+        "n": 494,
+        "mean": 3.27,
+        "median": 1.44,
+        "winPct": 54.5,
+        "excessMean": 1.14,
+        "pf": 1.88,
+        "mfe": 13.17,
+        "mae": -9.15
+      }
+    },
+    "Tight-Range Weak Close (CL <0.45)": {
+      "10d": {
+        "n": 1319,
+        "mean": 0.56,
+        "median": 0.0,
+        "winPct": 50.0,
+        "excessMean": -0.06,
+        "pf": 1.24,
+        "mfe": 5.82,
+        "mae": -5.06
+      },
+      "20d": {
+        "n": 1303,
+        "mean": 2.1,
+        "median": 0.81,
+        "winPct": 54.7,
+        "excessMean": 0.68,
+        "pf": 1.76,
+        "mfe": 9.14,
+        "mae": -6.61
+      },
+      "40d": {
+        "n": 1257,
+        "mean": 3.85,
+        "median": 1.98,
+        "winPct": 56.8,
+        "excessMean": 1.61,
+        "pf": 2.1,
+        "mfe": 13.96,
+        "mae": -8.78
+      }
+    },
+    "Wide-Range High-Vol Breakout Candle": {
+      "10d": {
+        "n": 6106,
+        "mean": 0.16,
+        "median": -0.52,
+        "winPct": 47.1,
+        "excessMean": -0.37,
+        "pf": 1.05,
+        "mfe": 6.45,
+        "mae": -5.89
+      },
+      "20d": {
+        "n": 6017,
+        "mean": 1.04,
+        "median": -0.1,
+        "winPct": 49.4,
+        "excessMean": -0.08,
+        "pf": 1.29,
+        "mfe": 9.45,
+        "mae": -7.83
+      },
+      "40d": {
+        "n": 5789,
+        "mean": 2.48,
+        "median": 0.62,
+        "winPct": 51.9,
+        "excessMean": 0.64,
+        "pf": 1.52,
+        "mfe": 14.0,
+        "mae": -10.56
+      }
+    }
+  },
+  "q10_staggered_vs_breakout": {
+    "totalApproachSetups": 2825,
+    "breakoutTriggeredPct": 58.4,
+    "stoppedBefore40dPct": 70.7,
+    "staggered_25_25_50_capitalWeighted": {
+      "n": 2820,
+      "mean": 0.29,
+      "median": -1.39,
+      "winPct": 24.9,
+      "pf": 1.11,
+      "worst": -16.82,
+      "best": 75.15
+    },
+    "breakoutOnly_100pct_whenTriggered": {
+      "n": 1649,
+      "mean": 0.7,
+      "median": -5.8,
+      "winPct": 39.2,
+      "pf": 1.15,
+      "worst": -23.0,
+      "best": 77.99
+    }
+  },
+  "q11_tmd_exit_rules_on_breadth_trades": {
+    "Baseline Breadth 1.1 Exits (Control)": {
+      "n": 220,
+      "mean": 5.53,
+      "median": 3.02,
+      "winPct": 63.6,
+      "pf": 3.82,
+      "worst": -14.3,
+      "best": 52.63
+    },
+    "TMD Book 30% at +30% Gain": {
+      "n": 220,
+      "mean": 5.65,
+      "median": 3.02,
+      "winPct": 63.6,
+      "pf": 3.88,
+      "worst": -14.3,
+      "best": 48.09
+    },
+    "TMD Book 25% Near 52W High": {
+      "n": 220,
+      "mean": 4.59,
+      "median": 3.04,
+      "winPct": 63.6,
+      "pf": 3.65,
+      "worst": -14.3,
+      "best": 41.93
+    },
+    "TMD Full Exit Below EMA 20": {
+      "n": 220,
+      "mean": 3.27,
+      "median": -0.85,
+      "winPct": 45.9,
+      "pf": 2.56,
+      "worst": -13.31,
+      "best": 52.63
+    }
+  }
+}

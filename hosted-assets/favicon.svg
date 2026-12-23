@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Samatva Terminal mark">
+  <defs>
+    <linearGradient id="sg" x1="12%" y1="8%" x2="72%" y2="70%">
+      <stop offset="0%" stop-color="#F6E2A6"/>
+      <stop offset="52%" stop-color="#DBB35D"/>
+      <stop offset="100%" stop-color="#9A7228"/>
+    </linearGradient>
+    <linearGradient id="sj" x1="88%" y1="92%" x2="28%" y2="30%">
+      <stop offset="0%" stop-color="#0E6346"/>
+      <stop offset="55%" stop-color="#27B984"/>
+      <stop offset="100%" stop-color="#5CE5B5"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#05090C"/>
+  <!-- Upper-left brushed champagne-gold diamond blade -->
+  <path d="M32 9 L45.5 22.5 L38.5 25.5 C35 22 29.5 22.2 26.8 26 C24.8 28.8 26 32.3 29.8 34.5 L34.6 37.3 L28.4 44.3 L13 28.9 C12 27.9 12 26.3 13 25.3 Z" fill="url(#sg)"/>
+  <!-- Lower-right brushed emerald-jade symmetric diamond blade -->
+  <path d="M32 55 L18.5 41.5 L25.5 38.5 C29 42 34.5 41.8 37.2 38 C39.2 35.2 38 31.7 34.2 29.5 L29.4 26.7 L35.6 19.7 L51 35.1 C52 36.1 52 37.7 51 38.7 Z" fill="url(#sj)"/>
+</svg>

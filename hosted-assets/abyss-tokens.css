@@ -1,0 +1,266 @@
+/* EQUORA ABYSS — Unified Semantic Design Tokens
+   Layers: Primitives -> Semantic Surfaces & Ink -> Financial & Provenance Semantics -> Canvas Chart Bridges */
+
+@font-face {
+  font-family: 'InterVar';
+  src: url('/fonts/InterVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'PlexSans';
+  src: url('/fonts/IBMPlexSans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'PlexSans';
+  src: url('/fonts/IBMPlexSans-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'PlexMono';
+  src: url('/fonts/IBMPlexMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
+  /* Surface Ladder — Koyfin Obsidian Default (Dusk) */
+  --ab-bg-floor: #0B0E14;
+  --ab-bg-surface: #11161F;
+  --ab-bg-elevated: #171E2B;
+  --ab-bg-interactive: #1F293A;
+  --ab-bg-glass: rgba(17, 22, 31, 0.92);
+  --ab-bg-scrim: rgba(4, 6, 10, 0.72);
+
+  /* Architectural Hairlines */
+  --ab-hairline: #1F2937;
+  --ab-hairline-strong: #334155;
+
+  /* Ink Contrast Ladder (WCAG AA >= 4.5:1 against floor/surface) */
+  --ab-ink-primary: #F1F5F9;
+  --ab-ink-secondary: #CBD5E1;
+  --ab-ink-muted: #8492A8;
+
+  /* Brand & Financial Provenance Semantics */
+  --ab-accent: #38BDF8;
+  --ab-accent-ink: #08121E;
+  --ab-accent-soft: rgba(56, 189, 248, 0.14);
+  --ab-accent-line: rgba(56, 189, 248, 0.38);
+
+  --ab-bull: #22C55E;
+  --ab-bull-soft: rgba(34, 197, 94, 0.14);
+  --ab-bear: #EF4444;
+  --ab-bear-soft: rgba(239, 68, 68, 0.13);
+  --ab-pos: var(--ab-bull);
+  --ab-neg: var(--ab-bear);
+  --ab-row-zebra: rgba(255, 255, 255, 0.02);
+  --ab-row-hover: rgba(56, 189, 248, 0.08);
+  --ab-derived: #60A5FA;
+  --ab-derived-soft: rgba(96, 165, 250, 0.12);
+  --ab-warn: #F59E0B;
+  --ab-warn-soft: rgba(245, 158, 11, 0.13);
+  --ab-synth: #A78BFA;
+  --ab-synth-soft: rgba(167, 139, 250, 0.12);
+
+  /* Typography */
+  --ab-font-sans: 'InterVar', 'PlexSans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ab-font-mono: 'PlexMono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  /* Layout & Spacing */
+  --ab-sp-1: 4px;
+  --ab-sp-2: 8px;
+  --ab-sp-3: 12px;
+  --ab-sp-4: 16px;
+  --ab-sp-5: 20px;
+  --ab-sp-6: 24px;
+  --ab-r-sm: 4px;
+  --ab-r-md: 6px;
+  --ab-r-lg: 8px;
+
+  --ab-rail-w: 200px;
+  --ab-rail-collapsed-w: 56px;
+  --ab-topbar-h: 46px;
+  --ab-shadow-float: 0 18px 48px rgba(0, 0, 0, 0.56);
+
+  /* Chart & Legacy Variable Bridges (quant-chart.js reads --chart-*) */
+  --chart-bg: #11161F;
+  --chart-grid: rgba(148, 163, 184, 0.08);
+  --chart-text: #94A3B8;
+  --up: #22C55E;
+  --down: #EF4444;
+
+  --bg: var(--ab-bg-floor);
+  --surface: var(--ab-bg-surface);
+  --panel: var(--ab-bg-surface);
+  --text: var(--ab-ink-primary);
+  --ink: var(--ab-ink-primary);
+  --muted: var(--ab-ink-muted);
+  --line: var(--ab-hairline);
+  --accent: var(--ab-accent);
+  --desk-panel: var(--ab-bg-surface);
+  --desk-rail: var(--ab-rail-w);
+  --glass-border: var(--ab-hairline);
+  --pro-border: var(--ab-hairline);
+  --pro-surface: var(--ab-bg-surface);
+}
+
+html[data-theme="black"] {
+  color-scheme: dark;
+  --ab-bg-floor: #000000;
+  --ab-bg-surface: #080A0F;
+  --ab-bg-elevated: #0F131A;
+  --ab-bg-interactive: #171D28;
+  --ab-bg-glass: rgba(8, 10, 15, 0.92);
+  --ab-hairline: #1A1F29;
+  --ab-hairline-strong: #2E3747;
+  --ab-ink-primary: #F8FAFC;
+  --ab-ink-secondary: #CBD5E1;
+  --ab-ink-muted: #8A96AA;
+  --ab-accent: #60A5FA;
+  --ab-accent-ink: #040914;
+  --ab-accent-soft: rgba(96, 165, 250, 0.14);
+  --ab-accent-line: rgba(96, 165, 250, 0.42);
+  --chart-bg: #000000;
+  --chart-grid: rgba(148, 163, 184, 0.07);
+  --chart-text: #94A3B8;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  /* Surface Ladder — Yahoo Finance / Koyfin Crisp Light */
+  --ab-bg-floor: #F3F5F8;
+  --ab-bg-surface: #FFFFFF;
+  --ab-bg-elevated: #F8FAFC;
+  --ab-bg-interactive: #EEF2F7;
+  --ab-bg-glass: rgba(255, 255, 255, 0.94);
+  --ab-bg-scrim: rgba(15, 23, 42, 0.42);
+
+  --ab-hairline: #E2E8F0;
+  --ab-hairline-strong: #CBD5E1;
+
+  --ab-ink-primary: #0F172A;
+  --ab-ink-secondary: #334155;
+  --ab-ink-muted: #64748B;
+
+  --ab-accent: #1D4ED8;
+  --ab-accent-ink: #FFFFFF;
+  --ab-accent-soft: rgba(29, 78, 216, 0.09);
+  --ab-accent-line: rgba(29, 78, 216, 0.30);
+
+  --ab-bull: #15803D;
+  --ab-bull-soft: rgba(21, 128, 61, 0.10);
+  --ab-bear: #DC2626;
+  --ab-bear-soft: rgba(220, 38, 38, 0.09);
+  --ab-pos: var(--ab-bull);
+  --ab-neg: var(--ab-bear);
+  --ab-row-zebra: rgba(15, 23, 42, 0.018);
+  --ab-row-hover: rgba(29, 78, 216, 0.055);
+  --ab-derived: #1D4ED8;
+  --ab-derived-soft: rgba(29, 78, 216, 0.10);
+  --ab-warn: #B45309;
+  --ab-warn-soft: rgba(180, 83, 9, 0.10);
+  --ab-synth: #6D28D9;
+  --ab-synth-soft: rgba(109, 40, 217, 0.10);
+
+  --ab-shadow-float: 0 14px 36px rgba(15, 23, 42, 0.14);
+
+  --chart-bg: #FFFFFF;
+  --chart-grid: rgba(15, 23, 42, 0.06);
+  --chart-text: #475569;
+  --up: #15803D;
+  --down: #DC2626;
+}
+
+html[data-font="plex"] {
+  --ab-font-sans: 'PlexSans', 'InterVar', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+html[data-font="system"] {
+  --ab-font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html[data-density="compact"] {
+  --ab-row-py: 5px;
+  --ab-row-px: 10px;
+}
+html[data-density="comfortable"], :root {
+  --ab-row-py: 8px;
+  --ab-row-px: 12px;
+}
+
+
+/* ===== PROJECT SINGULARITY: Theme Laboratory & Accessibility Preferences ===== */
+html[data-theme="aurora"] {
+  color-scheme: dark;
+  --ab-bg-floor: #060A14;
+  --ab-bg-surface: #0B1222;
+  --ab-bg-elevated: #111B33;
+  --ab-bg-interactive: #182544;
+  --ab-bg-glass: rgba(11, 18, 34, 0.88);
+  --ab-hairline: #1B2A4A;
+  --ab-hairline-strong: #2B4270;
+  --ab-ink-primary: #EBF2FF;
+  --ab-ink-secondary: #9FB7D8;
+  --ab-ink-muted: #7690B8;
+  --ab-accent: #38BDF8;
+  --ab-accent-ink: #04101D;
+  --ab-accent-soft: rgba(56, 189, 248, 0.14);
+  --ab-accent-line: rgba(56, 189, 248, 0.42);
+  --ab-bull: #22C55E;
+  --ab-bull-soft: rgba(34, 197, 94, 0.14);
+  --ab-bear: #FB7185;
+  --ab-pos: var(--ab-bull);
+  --ab-neg: var(--ab-bear);
+  --chart-bg: #060A14;
+  --chart-grid: rgba(56, 189, 248, 0.08);
+  --chart-text: #A4BFE4;
+  --up: #22C55E;
+  --down: #FB7185;
+}
+
+html[data-theme="paper"] {
+  color-scheme: light;
+  --ab-bg-floor: #EFECE4;
+  --ab-bg-surface: #FBF9F4;
+  --ab-bg-elevated: #E6E1D5;
+  --ab-bg-interactive: #DCD5C6;
+  --ab-bg-glass: rgba(251, 249, 244, 0.90);
+  --ab-bg-scrim: rgba(30, 27, 22, 0.40);
+  --ab-hairline: #D4CCB8;
+  --ab-hairline-strong: #ABA089;
+  --ab-ink-primary: #1E1B16;
+  --ab-ink-secondary: #4A4439;
+  --ab-ink-muted: #665E4F;
+  --ab-accent: #7C4D12;
+  --ab-accent-ink: #FFFFFF;
+  --ab-accent-soft: rgba(124, 77, 18, 0.12);
+  --ab-accent-line: rgba(124, 77, 18, 0.36);
+  --ab-bull: #15803D;
+  --ab-bull-soft: rgba(21, 128, 61, 0.11);
+  --ab-bear: #B4233C;
+  --ab-pos: var(--ab-bull);
+  --ab-neg: var(--ab-bear);
+  --ab-row-zebra: rgba(30, 27, 22, 0.025);
+  --ab-row-hover: rgba(124, 77, 18, 0.07);
+  --chart-bg: #FBF9F4;
+  --chart-grid: rgba(30, 27, 22, 0.075);
+  --chart-text: #665E4F;
+  --up: #15803D;
+  --down: #B4233C;
+  --ab-shadow-float: 0 18px 42px rgba(30, 27, 22, 0.14);
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}

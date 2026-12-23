@@ -1,0 +1,45 @@
+{
+  "id": "/",
+  "name": "Samatva Terminal",
+  "short_name": "Samatva",
+  "description": "Indian equity research, charts, fundamentals and market signals. Google sign-in and internet access required.",
+  "start_url": "/#desk",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05090C",
+  "theme_color": "#05090C",
+  "icons": [
+    {
+      "src": "/icons/samatva-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/samatva-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Conviction Engine",
+      "url": "/#conviction"
+    },
+    {
+      "name": "Chart Studio",
+      "url": "/#technicals"
+    },
+    {
+      "name": "Company Fundamentals",
+      "url": "/#fundamentals"
+    },
+    {
+      "name": "Money Flow",
+      "url": "/#money-flow"
+    }
+  ],
+  "lang": "en-IN"
+}

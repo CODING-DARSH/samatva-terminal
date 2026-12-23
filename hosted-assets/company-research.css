@@ -1,0 +1,27 @@
+.fund-content{font-variant-numeric:tabular-nums;min-width:0}
+.fund-content :is(.fv-box,.fund-group){min-width:0;border:1px solid var(--t-rule,#303844);background:var(--t-odd,#10151b);color:var(--t-text,#e1e6ee);padding:14px}
+.fund-content .fv-box>header{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap;justify-content:space-between;position:static}
+.fund-content .fv-box :is(h3,h4,summary),.fund-content .fund-group h2{font-size:14px;margin:0;color:var(--t-accent,#ffb84e);line-height:1.55}
+.fund-content .fv-box :is(small,p,span){font-size:12px;line-height:1.55;color:var(--t-soft,#bbc4ce)}
+.fund-content .fv-box p{margin:6px 0 0}
+.fv-facts,.fv-split,.fund-content .fund-metrics-col{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
+.fund-content .fund-inst-grid{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);margin:12px 0}
+.fv-facts{grid-template-columns:1fr 1fr 1.4fr 1fr;gap:2px;margin:10px 0}
+.fv-facts>div{padding:10px 12px;background:var(--t-even,#171d24)}
+.fv-facts strong{font:600 17px/1.6 var(--ab-font-mono,monospace);display:block;overflow-wrap:anywhere}
+.fv-split{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.fv-split>div{min-width:0}
+.fv-box summary{cursor:pointer;padding:6px 0}
+.fund-content :is(.fv-box,.fund-group) dl{display:block;margin:6px 0 0;padding:0}
+.fund-content :is(.fv-box,.fund-group) dl>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--t-rule,#313940);padding:7px 0;font-size:13px}
+.fund-content :is(.fv-box,.fund-group) dd{text-align:right;margin:0;font-family:var(--ab-font-mono,monospace);font-weight:600}
+.fv-scroll{overflow-x:auto}
+.fv-box .fv-grid{width:100%;margin:10px 0;font-size:13px}
+.fv-box .fv-grid :is(th,td){text-align:right;padding:8px;white-space:nowrap}
+.fv-box .fv-grid .fv-mid{color:var(--t-accent,#ffb84e);box-shadow:inset 0 0 0 1px currentColor}
+.fund-content [data-fund-panel][hidden]{display:none!important}
+.fund-content .report-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.fund-content .fund-trend svg{width:100%;max-height:260px}
+.fund-content .fund-group-head{flex-wrap:wrap}
+@media(max-width:1000px){.fv-facts,.fund-content .fund-metrics-col{grid-template-columns:repeat(2,minmax(0,1fr))}.fund-content .fund-inst-grid,.fv-split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){.fund-content .fund-metrics-col{grid-template-columns:minmax(0,1fr)}.fv-facts strong{font-size:14px}.fv-facts>div{padding:6px}.fund-content .fv-box{padding:10px}.fund-content .fund-identity-right{width:100%;min-width:0}.fund-content .fund-52w{max-width:100%}.fund-content .fund-identity{display:grid;grid-template-columns:minmax(0,1fr)}.fund-content .fund-4kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.fund-content .kpi{min-width:0;overflow-wrap:anywhere}}

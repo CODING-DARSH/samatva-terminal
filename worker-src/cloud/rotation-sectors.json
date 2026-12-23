@@ -1,0 +1,207 @@
+[
+  {
+    "id": "nifty-auto",
+    "name": "Nifty Auto",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-auto",
+    "csv": "ind_niftyautolist.csv"
+  },
+  {
+    "id": "nifty-bank",
+    "name": "Nifty Bank",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-bank",
+    "csv": "ind_niftybanklist.csv"
+  },
+  {
+    "id": "nifty-capital-goods",
+    "name": "Nifty Capital Goods",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-capital-goods",
+    "csv": "ind_niftyCapitalGoods_list.csv"
+  },
+  {
+    "id": "nifty-cement",
+    "name": "Nifty Cement",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-cement",
+    "csv": "ind_NiftyCement_list.csv",
+    "constituentsURL": "https://www.niftyindices.com/IndexConstituent/ind_NiftyCement_list.csv"
+  },
+  {
+    "id": "nifty-chemicals",
+    "name": "Nifty Chemicals",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-chemicals",
+    "csv": "ind_niftyChemicals_list.csv"
+  },
+  {
+    "id": "nifty-commercial---transport-services",
+    "name": "Nifty Commercial & Transport Services",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-commercial---transport-services",
+    "csv": "ind_niftyCommercialTransportServices_list.csv"
+  },
+  {
+    "id": "nifty-construction",
+    "name": "Nifty Construction",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-construction",
+    "csv": "ind_niftyConstruction_list.csv"
+  },
+  {
+    "id": "nifty-consumer-durables-index",
+    "name": "Nifty Consumer Durables",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-consumer-durables-index",
+    "csv": "ind_niftyconsumerdurableslist.csv"
+  },
+  {
+    "id": "nifty-consumer-services",
+    "name": "Nifty Consumer Services",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-consumer-services",
+    "csv": "ind_niftyConsumerServices_list.csv"
+  },
+  {
+    "id": "nifty-financial-services",
+    "name": "Nifty Financial Services",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-financial-services",
+    "csv": "ind_niftyfinancelist.csv"
+  },
+  {
+    "id": "nifty-financial-services-25-50-index",
+    "name": "Nifty Financial Services 25/50",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-financial-services-25-50-index",
+    "csv": "ind_niftyfinancialservices25-50list.csv"
+  },
+  {
+    "id": "nifty-financial--services-ex-bank",
+    "name": "Nifty Financial Services Ex Bank",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-financial--services-ex-bank",
+    "csv": "ind_niftyfinancialservicesexbank_list.csv"
+  },
+  {
+    "id": "nifty-fmcg",
+    "name": "Nifty FMCG",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-fmcg",
+    "csv": "ind_niftyfmcglist.csv"
+  },
+  {
+    "id": "nifty-healthcare-index",
+    "name": "Nifty Healthcare",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-healthcare-index",
+    "csv": "ind_niftyhealthcarelist.csv"
+  },
+  {
+    "id": "nifty-hospitals",
+    "name": "Nifty Hospitals",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-hospitals",
+    "csv": "ind_niftyHospitals_list.csv"
+  },
+  {
+    "id": "nifty-housing-finance",
+    "name": "Nifty Housing Finance",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-housing-finance",
+    "csv": "ind_niftyHousingFinance_list.csv"
+  },
+  {
+    "id": "nifty-insurance",
+    "name": "Nifty Insurance",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-insurance",
+    "csv": "ind_niftyInsurance_list.csv"
+  },
+  {
+    "id": "nifty-it",
+    "name": "Nifty IT",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-it",
+    "csv": "ind_niftyitlist.csv"
+  },
+  {
+    "id": "nifty-media",
+    "name": "Nifty Media",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-media",
+    "csv": "ind_niftymedialist.csv"
+  },
+  {
+    "id": "nifty-metal",
+    "name": "Nifty Metal",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-metal",
+    "csv": "ind_niftymetallist.csv"
+  },
+  {
+    "id": "nifty-midsmall--financial-services",
+    "name": "Nifty MidSmall Financial Services",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-midsmall--financial-services",
+    "csv": "ind_niftymidsmallfinancailservice_list.csv"
+  },
+  {
+    "id": "nifty-midsmallhealthcare",
+    "name": "Nifty MidSmall Healthcare",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-midsmallhealthcare",
+    "csv": "ind_niftymidsmallhealthcare_list.csv"
+  },
+  {
+    "id": "nifty-midsmall--it-telecom",
+    "name": "Nifty MidSmall IT & Telecom",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-midsmall--it-telecom",
+    "csv": "ind_niftymidsmallitAndtelecom_list.csv"
+  },
+  {
+    "id": "nifty-nbfc",
+    "name": "Nifty NBFC",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-nbfc",
+    "csv": "ind_niftyNBFC_list.csv"
+  },
+  {
+    "id": "nifty-oil-and-gas-index",
+    "name": "Nifty Oil and Gas",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-oil-and-gas-index",
+    "csv": "ind_niftyoilgaslist.csv"
+  },
+  {
+    "id": "nifty-pharma",
+    "name": "Nifty Pharma",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-pharma",
+    "csv": "ind_niftypharmalist.csv"
+  },
+  {
+    "id": "nifty-power",
+    "name": "Nifty Power",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-power",
+    "csv": "ind_niftyPower_list.csv"
+  },
+  {
+    "id": "nifty-private-bank",
+    "name": "Nifty Private Bank",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-private-bank",
+    "csv": "ind_nifty_privatebanklist.csv"
+  },
+  {
+    "id": "nifty-psu-bank",
+    "name": "Nifty PSU Bank",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-psu-bank",
+    "csv": "ind_niftypsubanklist.csv"
+  },
+  {
+    "id": "nifty-realty",
+    "name": "Nifty Realty",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-realty",
+    "csv": "ind_niftyrealtylist.csv"
+  },
+  {
+    "id": "nifty-reits---realty",
+    "name": "Nifty REITs & Realty",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-reits---realty",
+    "csv": "ind_niftyREITsRealty_list.csv"
+  },
+  {
+    "id": "nifty-retail",
+    "name": "Nifty Retail",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-retail",
+    "csv": "ind_niftyRetail_list.csv"
+  },
+  {
+    "id": "nifty-telecommunications",
+    "name": "Nifty Telecommunications",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-telecommunications",
+    "csv": "ind_niftyTelecommunications_list.csv"
+  },
+  {
+    "id": "nifty500-healthcare",
+    "name": "Nifty500 Healthcare",
+    "url": "https://www.niftyindices.com/indices/equity/sectoral-indices/nifty500-healthcare",
+    "csv": "ind_nifty500Healthcare_list.csv"
+  }
+]

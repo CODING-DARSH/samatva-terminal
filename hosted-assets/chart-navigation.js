@@ -1,0 +1,4 @@
+const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
+export function wheelPixels(delta,mode=0,height=600){return delta*(mode===1?16:mode===2?height:1);}
+export function zoomWindow(span,end,total,delta,anchor=.5,sensitivity=.55){const minimum=Math.min(20,total),current=clamp(span,minimum,total);if(!Number.isFinite(delta)||Math.abs(delta)<.2)return{span:current,end};const next=clamp(current*Math.exp(clamp(delta,-120,120)*.00055*sensitivity),minimum,total),fraction=clamp(anchor,0,1),point=end-current+1+fraction*(current-1),nextEnd=clamp(point+(1-fraction)*(next-1),next-1,total-1);return{span:next,end:nextEnd};}
+export function panEnd(startEnd,pixels,width,span,total,sensitivity=.55){if(Math.abs(pixels)<6)return startEnd;return clamp(startEnd+pixels/Math.max(1,width)*span*sensitivity,Math.min(span,total)-1,total-1);}

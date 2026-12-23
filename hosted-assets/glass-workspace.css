@@ -1,0 +1,364 @@
+.stockdesk {
+  --glass-bg: #edf1f9;
+  --glass-aura: #cddcfb;
+  --glass-aura-alt: #e0dbfb;
+  --glass-surface: rgb(255 255 255 / .69);
+  --glass-solid: rgb(251 252 255 / .96);
+  --glass-edge: rgb(81 104 154 / .22);
+  --glass-rim: rgb(255 255 255 / .87);
+  --glass-shadow: rgb(44 62 110 / .09);
+  --glass-focus: #365caa;
+  --glass-tint: rgb(79 118 219 / .13);
+  --glass-hover: rgb(82 112 171 / .10);
+  --glass-motion: 185ms cubic-bezier(.22, 1, .36, 1);
+  --pro-bg: var(--glass-bg);
+  --pro-accent: var(--glass-focus);
+}
+
+:root[data-theme="dark"] .stockdesk,
+:root[data-theme="black"] .stockdesk {
+  --glass-bg: #111522;
+  --glass-aura: #1d294b;
+  --glass-aura-alt: #26223d;
+  --glass-surface: rgb(27 33 49 / .76);
+  --glass-solid: rgb(26 32 47 / .97);
+  --glass-edge: rgb(163 187 241 / .20);
+  --glass-rim: rgb(204 216 246 / .13);
+  --glass-shadow: rgb(0 0 0 / .27);
+  --glass-focus: #acc5ff;
+  --glass-tint: rgb(126 161 251 / .17);
+  --glass-hover: rgb(156 184 241 / .10);
+}
+
+:root[data-theme="black"] .stockdesk {
+  --glass-bg: #000;
+  --glass-aura: #101a30;
+  --glass-aura-alt: #1a1326;
+  --glass-surface: rgb(13 17 24 / .81);
+  --glass-solid: rgb(15 18 25 / .97);
+}
+
+.folio.stockdesk .workspace {
+  background:
+    radial-gradient(ellipse at 13% 1%, var(--glass-aura), transparent 48rem),
+    radial-gradient(ellipse at 94% 6%, var(--glass-aura-alt), transparent 44rem),
+    var(--glass-bg);
+  background-repeat: no-repeat;
+  background-size: 100% 70rem, 100% 70rem, auto;
+}
+
+.folio.stockdesk .workspace .topbar,
+.stockdesk .stockdesk-rail,
+.stockdesk .stock-banner,
+.stockdesk .stock-block,
+.folio.stockdesk #main .card,
+.stockdesk dialog,
+.stockdesk .stockdesk-top-menus details > div,
+.stockdesk .workspace-view-panel {
+  background: var(--glass-surface);
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-rim), 0 12px 36px -16px var(--glass-shadow);
+}
+
+.folio.stockdesk .workspace .topbar,
+.stockdesk .stockdesk-rail,
+.stockdesk .stock-banner {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.folio.stockdesk .workspace .topbar {
+  min-height: var(--desk-top);
+  border-bottom-color: var(--glass-edge) !important;
+}
+
+.folio.stockdesk .workspace .topbar #global-search {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-edge);
+  border-radius: 11px;
+  box-shadow: inset 0 1px 0 var(--glass-rim);
+}
+
+.stockdesk .stockdesk-top-menus details > div,
+.stockdesk .workspace-view-panel,
+.stockdesk dialog {
+  background: var(--glass-solid);
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+}
+
+.stockdesk dialog[open],
+.stockdesk .stockdesk-top-menus details[open] > div,
+.stockdesk .workspace-view[open] > .workspace-view-panel {
+  animation: glass-enter var(--glass-motion) both;
+}
+
+.stockdesk dialog::backdrop {
+  background: rgb(18 27 54 / .40);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.stockdesk .stockdesk-rail {
+  margin: 14px 0 14px 14px;
+  top: calc(var(--desk-top) + 14px);
+  max-height: calc(100dvh - var(--desk-top) - 28px);
+  min-height: 0;
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--glass-edge) transparent;
+}
+
+.stockdesk .stockdesk-rail-heading {
+  color: var(--pro-muted);
+  font-size: 10px;
+  font-weight: 680;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.stockdesk .desk-rail-item,
+.stockdesk .desk-financial-nav a,
+.stockdesk .stock-view-toggle a,
+.stockdesk .stock-banner-actions > *,
+.stockdesk .stockdesk-top-menus summary {
+  transition: background-color var(--glass-motion), color var(--glass-motion), border-color var(--glass-motion), box-shadow var(--glass-motion);
+}
+
+.stockdesk .desk-rail-item:hover,
+.stockdesk .desk-financial-nav a:hover {
+  background: var(--glass-hover);
+}
+
+.stockdesk .desk-rail-item[aria-current="page"],
+.stockdesk .desk-financial-nav a[aria-current="page"],
+.stockdesk .stock-view-toggle a[aria-current="true"] {
+  color: var(--glass-focus);
+  background: var(--glass-tint);
+}
+
+.stockdesk :is(a, button, select, summary, input):focus-visible {
+  outline: 2px solid var(--glass-focus);
+  outline-offset: 2px;
+}
+
+.stockdesk .stock-banner {
+  margin: 14px var(--desk-gap) 0;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--glass-edge);
+  border-radius: 20px;
+}
+
+.stockdesk .stock-identity {
+  flex: 1 1 270px;
+  min-width: 0;
+}
+
+.stockdesk .stock-quote-trend {
+  display: grid;
+  width: clamp(130px, 15vw, 204px);
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--pro-muted);
+  text-decoration: none;
+  transition: background-color var(--glass-motion), border-color var(--glass-motion);
+}
+
+.stockdesk .stock-quote-trend:hover {
+  background: var(--glass-hover);
+  border-color: var(--glass-edge);
+}
+
+.stockdesk .stock-quote-trend > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.stockdesk .stock-quote-trend strong { color: var(--pro-text); }
+.stockdesk .stock-quote-trend small { font-size: 10px; }
+.stockdesk .stock-quote-trend svg { display: block; width: 100%; color: var(--glass-focus); }
+
+.stockdesk .stock-banner h1 {
+  margin-block: 8px 15px;
+  font-size: clamp(25px, 3.2vw, 42px);
+  font-weight: 670;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+
+.stock-ticker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  letter-spacing: .035em;
+}
+
+.stock-ticker a {
+  color: var(--glass-focus);
+}
+
+.stockdesk .stock-banner-actions > * {
+  min-height: 32px;
+  padding: 5px 10px;
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-edge);
+  border-radius: 8px;
+}
+
+.stockdesk .stock-banner-actions > :hover,
+.stockdesk .stock-banner-actions > [aria-pressed="true"] {
+  background: var(--glass-tint);
+}
+
+.stockdesk .stock-quote {
+  align-self: center;
+  min-width: min(100%, 232px);
+  padding: 13px 16px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 13px;
+  background: var(--glass-surface);
+  box-shadow: inset 0 1px 0 var(--glass-rim);
+}
+
+.stockdesk .stock-quote strong {
+  letter-spacing: -.045em;
+  line-height: 1.15;
+}
+
+.stockdesk .stock-quote small {
+  overflow-wrap: anywhere;
+}
+
+.stockdesk .stock-section-bar h2 {
+  font-size: clamp(19px, 2vw, 23px);
+  letter-spacing: -.025em;
+}
+
+.stockdesk .stock-view-toggle {
+  gap: 3px;
+  padding: 3px;
+  border-color: var(--glass-edge);
+  border-radius: 9px;
+  background: var(--glass-surface);
+}
+
+.stockdesk .stock-view-toggle a {
+  border-radius: 6px;
+}
+
+.stockdesk .stock-block {
+  padding: clamp(14px, 2vw, 23px);
+  border-radius: 17px;
+  margin-bottom: 16px;
+  scroll-margin-top: calc(var(--desk-top) + 14px);
+}
+
+.stockdesk .stock-block > h3 {
+  margin-bottom: 13px;
+  font-size: 16px;
+  letter-spacing: -.015em;
+}
+
+.folio.stockdesk #main .card {
+  border-radius: 15px !important;
+  border-color: var(--glass-edge) !important;
+  box-shadow: inset 0 1px 0 var(--glass-rim), 0 9px 30px -18px var(--glass-shadow) !important;
+}
+
+.stockdesk .stock-business {
+  margin-bottom: 16px;
+}
+
+.stockdesk .stock-business ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stockdesk .stock-business li {
+  padding: 3px 8px;
+  background: var(--glass-tint);
+  color: var(--pro-text);
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.stockdesk .stock-metrics {
+  gap: 7px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.stockdesk .stock-metrics > div {
+  gap: 3px;
+  align-content: start;
+  padding: 10px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 10px;
+  background: var(--glass-surface);
+  box-shadow: inset 0 1px 0 var(--glass-rim);
+  overflow-wrap: anywhere;
+}
+
+.stockdesk .stock-metrics strong {
+  font-size: clamp(14px, 1.25vw, 18px);
+  letter-spacing: -.025em;
+}
+
+.stockdesk .stock-metrics small {
+  color: var(--pro-muted);
+  font-size: 10px;
+}
+
+.stockdesk .stock-banner,
+.stockdesk .stock-block:first-of-type,
+.stockdesk #main > .page-head,
+.stockdesk #main > .folio-page-heading {
+  animation: glass-enter var(--glass-motion) both;
+}
+
+@keyframes glass-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1200px) {
+  .stockdesk .stock-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 960px) {
+  .stockdesk .stockdesk-rail {
+    margin: 0 12px 10px;
+    max-height: 55dvh;
+  }
+}
+
+@media (max-width: 560px) {
+  .stockdesk .stock-banner { margin-inline: 12px; }
+  .stockdesk .stock-content { padding-inline: 12px; }
+  .stockdesk .stock-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stockdesk .stock-quote { width: 100%; }
+  .stockdesk .stock-quote-trend { width: min(235px, 100%); }
+  .stockdesk #stock-quote-trend { order: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stockdesk,
+  .stockdesk *,
+  .stockdesk *::before,
+  .stockdesk *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

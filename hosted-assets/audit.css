@@ -1,0 +1,56 @@
+.ev-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.ev-report,.ev-card{border:1px solid var(--t-rule);border-radius:12px;background:var(--ab-bg-surface);padding:15px;min-width:0;overflow-wrap:anywhere;font:13px/1.55 var(--ab-font-sans);color:var(--ab-ink-primary);font-variant-numeric:tabular-nums}
+.ev-report{margin:12px 0}
+.ev-report summary,.ev-card summary{cursor:pointer;color:var(--sv-mint);font-weight:580;padding:7px 0}
+.ev-report details,.ev-card details{border-top:1px solid var(--t-rule);margin-top:6px}
+.ev-report p,.ev-card p{color:var(--ab-ink-muted);margin:8px 0 12px}
+.ev-line,.ev-tools,.ev-card>header,.ev-hold{display:flex;align-items:center;gap:7px}
+.ev-line{justify-content:space-between;border-bottom:1px solid var(--t-rule);padding-block:7px}
+.ev-line strong{text-align:right}
+.ev-tools{margin:10px 0 14px;color:var(--sv-mint);font-weight:600}
+.ev-card>header{font-size:15px;margin-bottom:12px;letter-spacing:-.025em}
+.ev-card header b,.ev-tools span{margin-right:auto}
+main#main .ev-card header button{border:0;background:var(--ab-bg-elevated);color:var(--ab-ink-secondary);min-width:34px;min-height:34px;padding:0;border-radius:7px}
+@media(max-width:899px){main#main .ev-card header button{min-width:44px;min-height:44px}}
+.ev-wide{grid-column:1/-1}
+.ev-grid{--ev0:var(--sv-mint);--ev1:var(--sv-gold);--ev2:#8595e0;--ev3:#b288b9;--ev4:#95a2a8}
+.ev-hold{margin-bottom:10px;font-size:11px}
+.ev-hold b{width:65px}
+.ev-hold div{height:13px;display:flex;flex:1;background:var(--t-head);border-radius:4px;overflow:hidden}
+.ev-spark{width:100%;height:94px;color:var(--sv-mint)}
+.ev-row{display:grid;grid-template-columns:minmax(75px,1.4fr) repeat(3,minmax(0,1fr));align-items:center}
+.ev-row span{text-align:right}
+.ev-row b{color:var(--ab-ink-primary)}
+.ev-row b:before{content:'▸ ';color:var(--sv-mint)}
+details[open]>.ev-row b:before{content:'▾ '}
+.ev-report table,.ev-card table{width:100%;font-size:12px;white-space:nowrap}
+.ev-card .rx-table,.ev-report .rx-table{overflow:auto;margin:9px 0}
+.ev-card td,.ev-card th,.ev-report td,.ev-report th{padding:7px;text-align:right}
+.ev-card tr>:first-child,.ev-report tr>:first-child{text-align:left}
+main#main .ev-focus{position:fixed;inset:0;z-index:9999;background:var(--ab-bg-floor);overflow:auto;padding:clamp(10px,3vw,38px);overscroll-behavior:contain}
+.ev-focus .ev-tools{position:sticky;top:0;background:var(--ab-bg-floor);z-index:1;padding-bottom:10px}
+body:has(.ev-focus){overflow:hidden}
+.ev-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;padding-block:12px}
+.ev-map a,.ev-map span{display:flex;justify-content:space-between;gap:4px;border-radius:7px;padding:10px;align-items:center;font-size:12px;color:var(--ab-ink-primary);background:color-mix(in srgb,var(--shade) var(--pct),var(--ab-bg-surface))}
+.ev-map a:hover{outline:1px solid var(--sv-mint)}
+.ev-desk{padding:12px 15px;background:var(--ab-bg-surface);border:1px solid var(--t-rule);border-radius:12px;margin:12px 0}
+.ev-desk summary{cursor:pointer;font-weight:600;color:var(--sv-mint)}
+@media(max-width:950px){.ev-grid{grid-template-columns:minmax(0,1fr)}.ev-card,.ev-report{padding:11px}.ev-row{font-size:11px}.ev-card>header{gap:4px;font-size:14px}.ev-tools{flex-wrap:wrap}}
+@media(prefers-reduced-motion:no-preference){
+@keyframes ev-draw{from{stroke-dashoffset:1100}to{stroke-dashoffset:0}}
+html[data-motion=normal] .ev-spark path{stroke-dasharray:1100;animation:ev-draw 1.1s ease-out both}
+html[data-motion=normal] .ev-hold div,html[data-motion=normal] .ev-map>*{animation:sv-arrival .34s ease-out}
+}
+
+main#main .watch-row [data-trace]{display:block;line-height:0;width:min(70px,100%);overflow:hidden}
+main#main .watch-row [data-trace] svg{max-width:100%}
+@media(prefers-reduced-motion:no-preference){html[data-motion=normal] .bt-charts svg{animation:sv-arrival .48s ease-out}}
+
+.ev-strip{display:flex;gap:1px;margin:16px 0;height:34px}
+.ev-strip i{flex:1}
+.ev-strip i:hover{outline:1px solid var(--ab-ink-primary)}
+
+.ev-prices{position:relative;margin:8px 12px}
+main#main .ev-prices button{position:absolute;bottom:0;width:15px;min-width:0;padding:0;min-height:0;height:100%;transform:translateX(-50%);border:none;background:linear-gradient(to right,transparent 45%,var(--sv-gold) 46% 54%,transparent 55%)}
+.ev-prices button:after{content:'';position:absolute;bottom:0;left:3px;width:9px;height:9px;border-radius:50%;background:var(--sv-gold)}
+.ev-prices svg{width:100%;height:auto;display:block}
