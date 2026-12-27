@@ -83,7 +83,6 @@ export default {async fetch(request,env){const url=new URL(request.url);if(url.p
  if(name==='derivatives-desk'){
    const u=signedInUser(request,env);
    if(!u)return Response.json({error:'Sign in with Google to use this research tool.'},{status:401,headers:{'Cache-Control':'no-store'}});
-   if(!isOwner(u,env))return Response.json({error:'This options feature is restricted to the owner account.'},{status:403,headers:{'Cache-Control':'no-store'}});
    return finish(await routeDerivativesDesk(request,env,url,{P,monitor,Symbols,upstoxSession}),name);
  }
  if(name==='compounders')return finish(await routeCompounders(request,env,url,{P,monitor}),name);

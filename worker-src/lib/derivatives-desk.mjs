@@ -5,7 +5,7 @@
  *
  * Strictly zero order execution. Non-F&O symbols return available:false cleanly.
  */
-import { fetchFoDayIndex } from './futures-oi-series.mjs';
+import { fetchFoDayIndex, fetchFoTermStructureDay, computeRolloverMetrics } from './futures-oi-series.mjs';
 import calendar from './sector-intelligence.cjs';
 
 const NSE_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -714,6 +714,118 @@ function isNseOpenNow(ms = Date.now()) {
   return mins >= 540 && mins <= 945;
 }
 
+async function loadRolloverEngine(P, env) {
+  return P.cached('deriv:rollover-v1:' + istDate(), async () => {
+    const days = recentSessions(6);
+    const maps = await Promise.all(days.map(async (d) => {
+      try { return await fetchFoTermStructureDay(d); } catch { return null; }
+    }));
+    const first = maps.findIndex((m) => m && Object.keys(m).length > 10);
+    if (first < 0) throw Error('NSE F&O term-structure Bhavcopy is temporarily unavailable.');
+    const latest = maps[first];
+    const prev = maps[first + 1] || {};
+
+    let cashMap = new Map();
+    let cashDate = null;
+    try {
+      const raw = await env?.SAMATVA_DB?.prepare('SELECT payload FROM conviction_nse_snapshot WHERE model_key=?').bind('nse-full-v2').first('payload');
+      if (raw) {
+        const snap = JSON.parse(raw);
+        cashDate = snap?.date || null;
+        for (const r of snap?.rows || []) cashMap.set(r.symbol, r);
+      }
+    } catch {}
+
+    const ban = await loadBanList(P);
+    const banSet = new Set(ban.symbols || []);
+    const counts = {};
+    const rows = [];
+    const sectorAcc = new Map();
+
+    for (const [sym, cur] of Object.entries(latest)) {
+      const m = computeRolloverMetrics(sym, cur, prev[sym] || null, cashMap.get(sym) || null, banSet.has(sym));
+      if (!m) continue;
+      rows.push(m);
+      counts[m.verdict] = (counts[m.verdict] || 0) + 1;
+      if (!m.isIndex && m.sector) {
+        let acc = sectorAcc.get(m.sector);
+        if (!acc) acc = { sector: m.sector, count: 0, oiVal: 0, rollWeighted: 0, carryWeighted: 0, carryWeight: 0, bull: 0, bear: 0, totalOiChg: 0 };
+        const w = Math.max(1, m.oiValueCr || 1);
+        acc.count++;
+        acc.oiVal += w;
+        acc.rollWeighted += m.rolloverPct * w;
+        if (fin(m.annCarryPct)) { acc.carryWeighted += m.annCarryPct * w; acc.carryWeight += w; }
+        if (m.tone === 'good') acc.bull++;
+        if (m.tone === 'bad') acc.bear++;
+        if (fin(m.combinedOiChgPct)) acc.totalOiChg += m.combinedOiChgPct;
+        sectorAcc.set(m.sector, acc);
+      }
+    }
+
+    rows.sort((a, b) => (b.isIndex - a.isIndex) || (b.oiValueCr || 0) - (a.oiValueCr || 0));
+    const sectors = [...sectorAcc.values()].map((s) => ({
+      sector: s.sector,
+      count: s.count,
+      oiValueCr: round(s.oiVal, 0),
+      avgRollPct: round(s.rollWeighted / Math.max(1, s.oiVal), 1),
+      avgAnnCarryPct: s.carryWeight > 0 ? round(s.carryWeighted / s.carryWeight, 2) : null,
+      bullCount: s.bull,
+      bearCount: s.bear,
+      bias: s.bull > s.bear ? 'bull' : s.bear > s.bull ? 'bear' : 'neutral',
+      avgOiChgPct: round(s.totalOiChg / Math.max(1, s.count), 2),
+    })).sort((a, b) => (b.oiValueCr || 0) - (a.oiValueCr || 0));
+
+    const stocks = rows.filter((r) => !r.isIndex);
+    const totalOiVal = stocks.reduce((s, r) => s + (r.oiValueCr || 0), 0) || 1;
+    const avgRollPct = round(stocks.reduce((s, r) => s + r.rolloverPct * (r.oiValueCr || 0), 0) / totalOiVal, 1);
+    const carryRows = stocks.filter((r) => fin(r.annCarryPct));
+    const carryW = carryRows.reduce((s, r) => s + (r.oiValueCr || 0), 0) || 1;
+    const avgAnnCarryPct = carryRows.length ? round(carryRows.reduce((s, r) => s + r.annCarryPct * (r.oiValueCr || 0), 0) / carryW, 2) : null;
+
+    const indices = rows.filter((r) => r.isIndex && INDEX_MAP[r.symbol]).slice(0, 5);
+    const bullishRolls = stocks.filter((r) => r.verdict === 'Bullish Long Roll').sort((a, b) => b.rolloverPct - a.rolloverPct).slice(0, 8);
+    const bearishRolls = stocks.filter((r) => r.verdict === 'Bearish Short Roll').sort((a, b) => b.rolloverPct - a.rolloverPct).slice(0, 8);
+    const smartMoney = stocks.filter((r) => r.smartMoneyTruth).sort((a, b) => Math.abs(b.deliveryZScore || 0) - Math.abs(a.deliveryZScore || 0)).slice(0, 8);
+    const abnormalCarry = stocks.filter((r) => r.abnormalCarry).sort((a, b) => (a.annCarryPct ?? 99) - (b.annCarryPct ?? 99)).slice(0, 10);
+    const banSurge = stocks.filter((r) => r.banned || (r.combinedOiChgPct ?? 0) >= 8).sort((a, b) => (b.banned - a.banned) || (b.combinedOiChgPct || 0) - (a.combinedOiChgPct || 0)).slice(0, 8);
+
+    const bullTotal = (counts['Bullish Long Roll'] || 0) + (counts['Fresh Longs'] || 0) + (counts['Short Covering'] || 0);
+    const bearTotal = (counts['Bearish Short Roll'] || 0) + (counts['Fresh Shorts'] || 0) + (counts['Long Unwinding'] || 0);
+    const headlineTone = bullTotal > bearTotal * 1.15 ? 'good' : bearTotal > bullTotal * 1.15 ? 'bad' : 'warn';
+    const headlineVerdict = headlineTone === 'good' ? 'BULLISH ROLLOVER BIAS' : headlineTone === 'bad' ? 'BEARISH ROLLOVER BIAS' : 'MIXED / SELECTIVE ROLL';
+
+    return {
+      available: true,
+      source: 'NSE F&O Bhavcopy (Near + Next + Far Futures) + Cash Delivery Join',
+      date: rows[0]?.date || null,
+      cashDate,
+      nearExpiry: rows[0]?.nearExpiry || null,
+      nextExpiry: rows[0]?.nextExpiry || null,
+      dteNear: rows[0]?.dteNear ?? null,
+      banDate: ban.date,
+      banList: ban.symbols,
+      summary: {
+        headlineVerdict,
+        headlineTone,
+        avgRollPct,
+        avgAnnCarryPct,
+        bullTotal,
+        bearTotal,
+        smartMoneyCount: stocks.filter((r) => r.smartMoneyTruth).length,
+        abnormalCarryCount: stocks.filter((r) => r.abnormalCarry).length,
+        banCount: ban.symbols?.length || 0,
+        riskFreeBenchmarkPct: 6.5,
+      },
+      counts,
+      indices,
+      sectors,
+      highlights: { bullishRolls, bearishRolls, smartMoney, abnormalCarry, banSurge },
+      total: rows.length,
+      rows,
+    };
+  }, 600000);
+}
+
 export async function routeDerivativesDesk(request, env, url, { P, monitor, Symbols, upstoxSession }) {
   const view = (url.searchParams.get('view') || 'chain').toLowerCase();
   const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -725,6 +837,13 @@ export async function routeDerivativesDesk(request, env, url, { P, monitor, Symb
   }
   if (view === 'futures') {
     return json(await loadFuturesScanner(P, env));
+  }
+  if (view === 'rollover') {
+    try {
+      return json(await loadRolloverEngine(P, env));
+    } catch (err) {
+      return json({ available: false, error: err?.message || 'Rollover data unavailable.', rows: [] });
+    }
   }
 
   // Default: view === 'chain'
@@ -797,17 +916,21 @@ export async function routeDerivativesDesk(request, env, url, { P, monitor, Symb
       expiry: chainRaw.expiry,
       expiries: chainRaw.expiries,
       rawRows: chainRaw.rawRows,
-      futures: futMatch ? {
-        expiry: futMatch.expiry,
-        price: futMatch.futClose,
-        basisPts: fin(futMatch.futClose) && fin(chainRaw.spot) ? round(futMatch.futClose - chainRaw.spot, 2) : null,
-        basisPct: fin(futMatch.futClose) && chainRaw.spot > 0 ? round((100 * (futMatch.futClose - chainRaw.spot)) / chainRaw.spot, 2) : null,
-        oi: futMatch.oi,
-        oiDelta: futMatch.oiDelta,
-        oiChgPct: futMatch.oiChgPct,
-        regime: futMatch.regime,
-        date: futMatch.date,
-      } : null,
+      futures: futMatch ? (() => {
+        const futIsSameDay = futMatch.date === istDate() || !isNseOpenNow();
+        return {
+          expiry: futMatch.expiry,
+          price: futMatch.futClose,
+          basisPts: futIsSameDay && fin(futMatch.futClose) && fin(chainRaw.spot) ? round(futMatch.futClose - chainRaw.spot, 2) : null,
+          basisPct: futIsSameDay && fin(futMatch.futClose) && chainRaw.spot > 0 ? round((100 * (futMatch.futClose - chainRaw.spot)) / chainRaw.spot, 2) : null,
+          basisNote: futIsSameDay ? null : `EOD futures close (${futMatch.date}) — omitted live basis vs spot to avoid stale mismatch`,
+          oi: futMatch.oi,
+          oiDelta: futMatch.oiDelta,
+          oiChgPct: futMatch.oiChgPct,
+          regime: futMatch.regime,
+          date: futMatch.date,
+        };
+      })() : null,
       ban: { date: ban?.date || null, listed: isBan },
       timestamp: chainRaw.timestamp,
     });

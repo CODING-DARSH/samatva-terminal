@@ -14,7 +14,7 @@ export function quoteDesk(ctx,compare){
   '<div class="folio-quote-layout"><div class="workbench-watchlist"><div class="workbench-watchlist-controls">'+
   '<label>Find in list <input type="search" data-watch-filter placeholder="Filter symbols"></label>'+
   '<button type="button" data-watch-refresh>Refresh quotes</button>'+
-  '<a class="button" href="#conviction?view=leading">Basket risk ↗</a>'+
+  '<a class="button" href="#compounders">Compounder Odds ↗</a>'+
   '<details class="workbench-watchlist-editor"><summary>Edit symbols</summary>'+
   '<form class="actions"><label>NSE symbols, separated by commas<input name="symbols" maxlength="400" required></label>'+
   '<button>Show quotes</button></form></details></div><div data-quotes></div></div><aside class="price-study" aria-label="Selected stock history" hidden></aside></div>';

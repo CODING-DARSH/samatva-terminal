@@ -149,6 +149,12 @@ export function analyzeOptionChainPayload(payload, sym, futuresInfo = null) {
   const futuresPrice = num(futuresInfo?.price);
   const futuresBasis = futuresPrice > 0 ? Number((futuresPrice - spot).toFixed(2)) : null;
 
+  const atmCallIv = num(atm.call?.iv);
+  const atmPutIv = num(atm.put?.iv);
+  const atmIV = atmCallIv > 0 && atmPutIv > 0
+    ? Number(((atmCallIv + atmPutIv) / 2).toFixed(2))
+    : (atmCallIv > 0 ? Number(atmCallIv.toFixed(2)) : atmPutIv > 0 ? Number(atmPutIv.toFixed(2)) : null);
+
   return {
     available: true,
     symbol: sym,
@@ -157,6 +163,7 @@ export function analyzeOptionChainPayload(payload, sym, futuresInfo = null) {
     expiry: nearExpiry,
     expiries: expiries.slice(0, 4),
     spot,
+    atmIV,
     futuresPrice,
     futuresContract: futuresInfo?.contract || null,
     futuresBasis,

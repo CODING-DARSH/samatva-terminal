@@ -29,16 +29,17 @@ export function createImportantLevelsPanel(host,symbol,bars,{liveOnly=false,tool
  panel.className='chart-reference-list chart-important-levels inspector-card';
  panel.open=true;
  panel.hidden=!ownerAllowed;
- panel.innerHTML='<summary>Battle Levels &amp; Confluence Ranges</summary>'+
+ panel.innerHTML='<summary>Battle Levels &amp; Intraday Ladder</summary>'+
   '<div class="important-level-content">'+
-   '<p class="small muted">Pinpoint ranges merge NSE public Option OI Walls, Max Pain, ATM Straddle, CPR, Camarilla (H3/H4/L3/L4), Floor Pivots, PDH/PDL, Initial Balance, Session VWAP, Volume POC &amp; FVG structure. Historical &amp; OI confluence only — not investment advice.</p>'+
    '<section data-technical-ranges></section>'+
-   '<div class="important-derivatives"><div class="actions">'+
-    '<button type="button" data-load-options>Load Upstox Option OI (optional)</button>'+
-    '<label data-expiry-label hidden>Expiry<select data-expiry disabled></select></label>'+
-    '<button type="button" data-refresh-options hidden>Refresh OI</button></div>'+
+   '<details class="rl-adv-details"><summary>Option OI &amp; Upstox Chain</summary>'+
+    '<div class="actions" style="margin:6px 0">'+
+     '<button type="button" data-load-options>Load Upstox OI</button>'+
+     '<label data-expiry-label hidden>Expiry<select data-expiry disabled></select></label>'+
+     '<button type="button" data-refresh-options hidden>Refresh</button></div>'+
     '<p class="small muted" data-derivative-status role="status">Loading public NSE option-chain confluence…</p>'+
-    '<section data-option-ranges></section></div></div>';
+    '<section data-option-ranges></section></details>'+
+   '<p class="small muted" style="margin:6px 0 0;font-size:10.5px">BM touch % = driftless random-walk benchmark, not a win rate. Research only.</p></div>';
  host.append(panel);
 
  const techOutput=panel.querySelector('[data-technical-ranges]');
@@ -61,6 +62,7 @@ export function createImportantLevelsPanel(host,symbol,bars,{liveOnly=false,tool
    '<span>'+esc(description||sources)+'</span><small>'+num(zone.distancePct)+'% from '+esc(zone.reference||'chart close')+' · '+esc(sources)+'</small></article>';
  };
 
+ let lastStripMarkup='';
  function renderStrip(){
   const ceHtml=lastBattle.ce.length
    ?lastBattle.ce.map(l=>'<span class="battle-pill battle-pill-ce" title="'+esc(l.references.join(' + '))+' ('+l.touches+' touches)">'+esc(l.tag)+': <b>'+num(l.price,1)+'</b></span>').join('')
@@ -72,7 +74,7 @@ export function createImportantLevelsPanel(host,symbol,bars,{liveOnly=false,tool
   const ex=lastBattle.executionState;
   if(finite(lastBattle.dailySigma))metaParts.push('1σ ±'+num(lastBattle.dailySigma,lastBattle.anchor>=1000?0:1)+' ('+(lastBattle.sigmaSource||'σ')+')');
   if(ex?.orbHigh!=null&&ex?.orbLow!=null)metaParts.push('ORB '+num(ex.orbLow,1)+'–'+num(ex.orbHigh,1));
-  if(finite(lastBattle.anchor))metaParts.push('SL ~'+num(lastBattle.anchor,1));
+  if(finite(lastBattle.anchor))metaParts.push((lastBattle.ce?.[0]?.reference==='Day Open'?'Open/SL ':'SL ~')+num(lastBattle.anchor,1));
   if(nseDeriv?.available){
    if(finite(nseDeriv.pcr))metaParts.push('PCR '+num(nseDeriv.pcr,2));
    if(finite(nseDeriv.maxPain))metaParts.push('Max Pain '+num(nseDeriv.maxPain,0));
@@ -84,7 +86,7 @@ export function createImportantLevelsPanel(host,symbol,bars,{liveOnly=false,tool
   const futBtn=nseDeriv?.available&&finite(nseDeriv.futuresBasis)
    ?'<button type="button" class="battle-mini-btn" data-toggle-basis title="Shift ladder onto futures price frame">'+(useFuturesBasis?'Fut Offset On':'Spot Base')+'</button>'
    :'';
-  battleStrip.innerHTML=
+  const nextStripMarkup=
    '<div class="battle-strip-top">'+
     '<button type="button" class="battle-toggle-btn'+(battleEnabled?' active':'')+'" data-toggle-battle>'+
      (battleEnabled?'Chart levels: ON':'Chart levels: OFF')+'</button>'+
@@ -98,6 +100,9 @@ export function createImportantLevelsPanel(host,symbol,bars,{liveOnly=false,tool
     '<div class="battle-lane"><span class="battle-lane-label ce">CE buyers</span>'+ceHtml+'</div>'+
     '<div class="battle-lane"><span class="battle-lane-label pe">PE buyers</span>'+peHtml+'</div>'+
    '</div>';
+  if(nextStripMarkup===lastStripMarkup)return;
+  lastStripMarkup=nextStripMarkup;
+  battleStrip.innerHTML=nextStripMarkup;
 
   battleStrip.querySelector('[data-toggle-battle]')?.addEventListener('click',()=>{
    battleEnabled=!battleEnabled;if(battleEnabled&&!nseDeriv)void loadFreeNseDerivatives();
@@ -144,20 +149,54 @@ export function createImportantLevelsPanel(host,symbol,bars,{liveOnly=false,tool
   return lastBattle;
  }
 
+ let lastTechMarkup='';
  function renderTechnical(index){
   computeBattle(index);
   if(index===technicalIndex)return technical;
   technicalIndex=index;
   technical=technicalPriceZones(bars,index);
   const data=bars[index];
-  const cards=lastBattle.all.length
-   ?[...lastBattle.ce,...lastBattle.pe].map(zone=>cardMarkup(zone,zone.references.join(' + ')))
-   :technical.map(zone=>cardMarkup(zone,zone.references.join(' · ')));
-  techOutput.innerHTML=!cards.length
-   ?'<p class="small muted">More completed candles are needed to build price ranges.</p>'
-   :'<div class="important-level-grid">'+cards.join('')+'</div>'+
-    '<p class="small muted">Through '+esc(time(new Date(data.t).toISOString()))+
-    '. Battle zones cluster CPR, Camarilla, PDH/PDL, Initial Balance, Session VWAP, POC &amp; live OI.</p>';
+  const ex=lastBattle.executionState;
+  const spot=lastBattle.spotPrice??data?.c;
+  const anchor=lastBattle.anchor;
+  const ce=[...(lastBattle.ce||[])].reverse(); // CE3 -> CE2 -> CE1
+  const pe=lastBattle.pe||[]; // PE1 -> PE2 -> PE3
+  let html='';
+  if(lastBattle.all.length){
+   const maxDist=Math.max(0.05,...lastBattle.all.map(z=>Math.abs(z.distancePct||0)));
+   const row=(z,cls)=>{
+    const wPct=Math.max(10,Math.min(100,(Math.abs(z.distancePct||0)/maxDist)*100));
+    const dStr=(z.distancePct>0?'+':'')+num(z.distancePct,2)+'%';
+    const bm=finite(z.bmTouchPct)?' · BM '+num(z.bmTouchPct,0)+'%':'';
+    const hit=finite(spot)&&(cls==='ce'?spot>=z.price:spot<=z.price);
+    const confluences=(z.references||[]).slice(1).join(' · ');
+    return '<div class="rl-row '+cls+(hit?' hit':'')+'" title="'+esc((z.references||[]).join(' + '))+'">'+
+     '<span class="rl-tag">'+esc(z.tag)+'</span>'+
+     '<div class="rl-bar-wrap"><span class="rl-bar" style="width:'+wPct.toFixed(0)+'%"></span>'+(confluences?'<small class="rl-conf">'+esc(confluences)+'</small>':'')+'</div>'+
+     '<div class="rl-px"><strong>'+num(z.price,1)+'</strong><small>'+dStr+bm+'</small></div></div>';
+   };
+   const badge=ex?.label?'<span class="pill '+esc(ex.tone==='neutral'?'':ex.tone)+'">'+esc(ex.label)+'</span>':'';
+   const lm=[];
+   if(finite(anchor))lm.push(['Open/SL',num(anchor,1)]);
+   if(finite(lastBattle.dailySigma))lm.push(['1σ Move','±'+num(lastBattle.dailySigma,anchor>=1000?0:1)]);
+   if(ex?.orbLow!=null&&ex?.orbHigh!=null)lm.push(['30m ORB',num(ex.orbLow,0)+'–'+num(ex.orbHigh,0)]);
+   if(nseDeriv?.available&&finite(nseDeriv.pcr))lm.push(['PCR',num(nseDeriv.pcr,2)]);
+   if(nseDeriv?.available&&finite(nseDeriv.maxPain))lm.push(['Max Pain',num(nseDeriv.maxPain,0)]);
+   if(finite(data?.sessionVWAP))lm.push(['VWAP',num(data.sessionVWAP,1)]);
+
+   html='<div class="rl-head">'+badge+'<span class="small muted">'+esc(lastBattle.sigmaSource||'')+'</span></div>'+
+    '<div class="rl-ladder">'+
+     ce.map(z=>row(z,'ce')).join('')+
+     '<div class="rl-sep"><span>Spot <b>'+num(spot,1)+'</b></span><span>Anchor <b>'+num(anchor,1)+'</b></span></div>'+
+     pe.map(z=>row(z,'pe')).join('')+
+    '</div>'+
+    (lm.length?'<div class="rl-landmarks">'+lm.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div>':'');
+  }else if(technical.length){
+   html='<div class="important-level-grid">'+technical.map(zone=>cardMarkup(zone,zone.references.join(' · '))).join('')+'</div>';
+  }else{
+   html='<p class="small muted">More completed candles are needed to build price ranges.</p>';
+  }
+  if(html!==lastTechMarkup){lastTechMarkup=html;techOutput.innerHTML=html;}
   return technical;
  }
 

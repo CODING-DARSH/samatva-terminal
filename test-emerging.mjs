@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import { assess, parseDay } from './worker-src/conviction/emerging.mjs';
+const bars=Array.from({length:21},()=>[100,101,99,100000,100,340,'EQ']);
+assert.equal(assess(bars.slice(1)),null);
+assert.equal(assess(bars).state,'No setup');
+bars[20]=[103,104,100,160000,165,300,'EQ'];
+assert.equal(assess(bars).setup,'Breakout');
+assert.equal(assess(bars).state,'Research queue');
+bars[20][4]=49;
+assert.equal(assess(bars).state,'Risk review');
+assert.ok(assess(bars).risks.includes('Thin turnover'));
+bars[20][4]=100;
+bars[4][0]=50;
+assert.match(assess(bars).risks[0],/corporate/);
+assert.throws(()=>parseDay('error','2026-12-11','NSE'));
+assert.throws(()=>parseDay('error','2026-12-11','BSE'));
+console.log('Passed');

@@ -15,7 +15,7 @@ const terminalStyles = ['abyss-tokens.css', 'abyss-shell.css', 'abyss-workspaces
 const css = terminalStyles.map(file => fs.readFileSync(path.join(assetsDir, file), 'utf8')).join('\n');
 const sheet = await esbuild.transform(css, { loader: 'css', minify: true, target: ['chrome91','safari15','firefox90'] });
 // Preserve the cascade and relative URL base while serving a single authenticated stylesheet.
-const overlays=['terminal-tables.css','reading.css','chart-coach.css','decision-review.css','company-research.css','research-lab.css','samatva-surface.css','audit.css','signal.css','s2p-ui.css','derivatives-compounder.css'];
+const overlays=['terminal-tables.css','reading.css','chart-coach.css','decision-review.css','company-research.css','research-lab.css','samatva-surface.css','audit.css','signal.css','s2p-ui.css','derivatives-compounder.css','signature-ui.css'];
 const extraCssRaw=overlays.map(file=>fs.readFileSync(path.join(assetsDir,file),'utf8').replace(/^\uFEFF/,'')).join('\n');
 const extraSheet = await esbuild.transform(extraCssRaw, { loader: 'css', minify: true, target: ['chrome91','safari15','firefox90'] });
 fs.writeFileSync(path.join(assetsDir, 'market.bundle.css'), sheet.code+'\n'+extraSheet.code);

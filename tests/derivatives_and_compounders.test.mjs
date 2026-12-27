@@ -9,6 +9,7 @@ import {
   parseParticipantOiCsv,
 } from '../worker-src/lib/derivatives-desk.mjs';
 import { classifyCompounderLenses } from '../worker-src/lib/compounder-screener.mjs';
+import { computeMultibaggerSignals } from '../worker-src/lib/company-profile.mjs';
 
 const approx = (actual, expected, tol, msg) => {
   assert.ok(Number.isFinite(actual), `${msg || 'value'} must be finite, got ${actual}`);
@@ -119,6 +120,16 @@ test('classifyCompounderLenses identifies cash-backed growth, capex runway, deli
   assert.ok(realCash.includes('cash_growth'));
   assert.ok(realCash.includes('capex_runway'));
   assert.ok(realCash.includes('smart_trail'));
+  assert.ok(realCash.includes('stage2_runway'));
+
+  const deadMoney = classifyCompounderLenses({
+    marketCapCr: 8500, revGrowth: 26, epsGrowth: 35, roe: 24, roic: 22, opm: 19,
+    de: 0.2, cfoToPat: 0.92, capexToRevPct: 7.5, fcfCr: 420,
+    close: 350, ema200: 410, ema50: 370, from52wHighPct: -35,
+    industry: 'Electronic Equipment', sector: 'Technology',
+  });
+  assert.ok(deadMoney.includes('cash_growth'));
+  assert.ok(!deadMoney.includes('stage2_runway'), 'stocks below EMA200 / -35% off high must NOT pass stage2_runway');
 
   const fakeProfit = classifyCompounderLenses({
     marketCapCr: 8500, revGrowth: 26, epsGrowth: 35, roe: 24, roic: 22, opm: 19,
@@ -135,6 +146,48 @@ test('classifyCompounderLenses identifies cash-backed growth, capex runway, deli
   });
   assert.ok(bank.includes('cash_growth'), 'banks must NOT be penalized for high D/E or missing CFO/PAT');
   assert.ok(bank.includes('capex_runway'));
+});
+
+test('computeMultibaggerSignals computes Incremental ROIC, asset expansion, OPM stability & emerging inst ownership', () => {
+  const hist = [
+    { year: 'Mar 2022', operatingProfit: 100, depreciation: 20, equity: 300, debt: 100, fixedAssets: 200, cwip: 20, opm: 16, cfo: 80, profit: 70, equityCap: 10 },
+    { year: 'Mar 2023', operatingProfit: 130, depreciation: 20, equity: 360, debt: 100, fixedAssets: 240, cwip: 40, opm: 17, cfo: 100, profit: 90, equityCap: 10 },
+    { year: 'Mar 2024', operatingProfit: 170, depreciation: 25, equity: 440, debt: 100, fixedAssets: 300, cwip: 50, opm: 18, cfo: 135, profit: 115, equityCap: 10 },
+    { year: 'Mar 2025', operatingProfit: 220, depreciation: 30, equity: 520, debt: 80, fixedAssets: 350, cwip: 90, opm: 19, cfo: 170, profit: 150, equityCap: 10 },
+  ];
+  const shp = [
+    { period: 'Mar 2024', promoters: 65, fii: 3, dii: 4, shareholders: 20000 },
+    { period: 'Jun 2024', promoters: 65, fii: 4, dii: 5, shareholders: 19500 },
+    { period: 'Sep 2024', promoters: 65, fii: 5, dii: 6, shareholders: 19000 },
+    { period: 'Dec 2024', promoters: 65, fii: 5.5, dii: 6.5, shareholders: 18500 },
+    { period: 'Mar 2025', promoters: 65, fii: 6, dii: 7, shareholders: 18000 },
+  ];
+  const s = computeMultibaggerSignals(hist, shp, 0, false);
+  // EBIT: (100-20)=80 -> (220-30)=190 => delta=110. IC: 400 -> 600 => delta=200. Inc ROIC = 55%
+  approx(s.incrementalRoic3Y, 55.0, 0.01, 'Incremental ROIC 3Y');
+  // Asset base: (200+20)=220 -> (350+90)=440 => +100%
+  approx(s.assetBaseGrowth3Y, 100.0, 0.01, 'Asset base growth 3Y');
+  approx(s.opmRange5Y, 3.0, 0.01, 'OPM stability range');
+  assert.equal(s.instTotalYoyAgo, 7);
+  assert.equal(s.instTotalNow, 13);
+  assert.equal(s.instYoyPp, 6);
+  assert.equal(s.instEmerging, true);
+
+  // Bank exemption: Incremental ROIC and assetBaseGrowth3Y must stay null for banks
+  const sb = computeMultibaggerSignals(hist, shp, 0, true);
+  assert.equal(sb.incrementalRoic3Y, null);
+  assert.equal(sb.assetBaseGrowth3Y, null);
+
+  // Shrinking IC guard: must NOT divide by negative delta IC
+  const shrink = [
+    { year: 'Mar 2022', operatingProfit: 100, depreciation: 10, equity: 500, debt: 200 },
+    { year: 'Mar 2023', operatingProfit: 110, depreciation: 10, equity: 480, debt: 180 },
+    { year: 'Mar 2024', operatingProfit: 120, depreciation: 10, equity: 460, debt: 120 },
+    { year: 'Mar 2025', operatingProfit: 140, depreciation: 10, equity: 450, debt: 50 },
+  ];
+  const ss = computeMultibaggerSignals(shrink, shp, 0, false);
+  assert.equal(ss.incrementalRoic3Y, null);
+  assert.equal(ss.icDirection, 'shrinking');
 });
 
 test('account-broker injects D1 Upstox session cookie on derivatives-desk and derivatives-levels', async () => {
@@ -162,4 +215,56 @@ test('routeDerivativesDesk surfaces diagnostics when upstream feeds fail without
   } finally {
     globalThis.fetch = origFetch;
   }
+});
+
+test('computeRolloverMetrics calculates 3-expiry combined OI, rollover %, carry, verdict, and smart-money divergence', async () => {
+  const { computeRolloverMetrics } = await import('../worker-src/lib/futures-oi-series.mjs');
+  const prevBull = {
+    date: '2026-12-23',
+    instType: 'IDF',
+    contracts: [
+      { expiry: '2026-12-31', close: 24000, oi: 700000 },
+      { expiry: '2027-01-28', close: 24120, oi: 250000 },
+      { expiry: '2027-02-25', close: 24250, oi: 50000 },
+    ],
+  };
+  const curBull = {
+    date: '2026-12-24',
+    instType: 'IDF',
+    contracts: [
+      { expiry: '2026-12-31', close: 24150, priceChgPct: 0.62, oi: 550000, turnoverCr: 4000 },
+      { expiry: '2027-01-28', close: 24310, oi: 450000, turnoverCr: 3000 },
+      { expiry: '2027-02-25', close: 24450, oi: 100000, turnoverCr: 600 },
+    ],
+  };
+  const bull = computeRolloverMetrics('NIFTY', curBull, prevBull, null, false);
+  assert.equal(bull.combinedOI, 1100000);
+  approx(bull.rolloverPct, 50.0, 0.2, 'rolloverPct');
+  approx(bull.combinedOiChgPct, 10.0, 0.1, 'combinedOiChgPct');
+  assert.equal(bull.verdict, 'Bullish Long Roll');
+  assert.ok(bull.annCarryPct > 7 && bull.rollCostDeltaBps > 0);
+  assert.equal(bull.termStructure.length, 3);
+
+  // Backwardation + short roll + high cash delivery Z-score -> Squeeze / Hedged Accum.
+  const curBear = {
+    date: '2026-12-24',
+    instType: 'STF',
+    contracts: [
+      { expiry: '2026-12-31', close: 1000, priceChgPct: -1.1, oi: 500000, turnoverCr: 200 },
+      { expiry: '2027-01-28', close: 992, oi: 600000, turnoverCr: 250 },
+    ],
+  };
+  const prevBear = {
+    date: '2026-12-23',
+    instType: 'STF',
+    contracts: [
+      { expiry: '2026-12-31', close: 1011, oi: 700000 },
+      { expiry: '2027-01-28', close: 1015, oi: 300000 },
+    ],
+  };
+  const bear = computeRolloverMetrics('TESTCO', curBear, prevBear, { deliveryPct: 68, deliveryZScore: 1.9, sector: 'Banking' }, true);
+  assert.equal(bear.verdict, 'Bearish Short Roll');
+  assert.equal(bear.abnormalCarry, 'Backwardation');
+  assert.equal(bear.smartMoneyTruth, 'Squeeze / Hedged Accum.');
+  assert.equal(bear.banned, true);
 });

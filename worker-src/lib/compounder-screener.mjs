@@ -112,6 +112,19 @@ export function classifyCompounderLenses(r) {
     lenses.push('turnaround_vcp');
   }
 
+  // 5. Stage-2 Runway (emerging compounders: cash-backed + growth + small/mid runway + Stage-2 base transition)
+  if (
+    fin(mcCr) && mcCr >= 250 && mcCr <= 45000 &&
+    fin(revG) && revG >= 12 &&
+    fin(epsG) && epsG >= 15 &&
+    realCashOk &&
+    debtOk &&
+    stage2 &&
+    fin(r.from52wHighPct) && r.from52wHighPct >= -22
+  ) {
+    lenses.push('stage2_runway');
+  }
+
   return lenses;
 }
 
@@ -153,8 +166,10 @@ function mapTvRow(row, cashMap) {
   const redFlags = [];
   if (!isBank && fin(cfoToPat) && cfoToPat < 0.45) redFlags.push('Low CFO/PAT');
   if (!isBank && fin(o.debt_to_equity) && o.debt_to_equity > 1.5) redFlags.push('High D/E');
+  if (!isBank && fin(o.operating_margin_ttm) && o.operating_margin_ttm < 0) redFlags.push('Neg OPM');
   if (fin(niCr) && niCr < 0) redFlags.push('Net Loss');
   if (fin(o.total_revenue_yoy_growth_ttm) && o.total_revenue_yoy_growth_ttm < -10) redFlags.push('Rev Drop');
+  if (fin(floatPct) && floatPct < 15) redFlags.push('Tiny Float');
 
   const cash = cashMap.get(sym);
   const rec = {
@@ -263,7 +278,7 @@ export async function routeCompounders(request, env, url, { P }) {
       .map((r) => mapTvRow(r, cashMap))
       .filter(Boolean);
 
-    const counts = { all: rows.length, cash_growth: 0, smart_trail: 0, capex_runway: 0, turnaround_vcp: 0 };
+    const counts = { all: rows.length, stage2_runway: 0, cash_growth: 0, capex_runway: 0, turnaround_vcp: 0, smart_trail: 0 };
     const sectorSet = new Set();
     for (const r of rows) {
       if (r.sector) sectorSet.add(r.sector);
@@ -284,7 +299,7 @@ export async function routeCompounders(request, env, url, { P }) {
   };
 
   try {
-    const data = force ? await load() : await P.cached('compounders:nse-scan-v2', load, 1800000);
+    const data = force ? await load() : await P.cached('compounders:nse-scan-v3', load, 1800000);
     return new Response(JSON.stringify(data), { status: 200, headers });
   } catch (err) {
     return new Response(JSON.stringify({ available: false, error: err?.message || 'Compounder screener unavailable.', rows: [] }), { status: 502, headers });

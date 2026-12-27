@@ -1,0 +1,22 @@
+
+.sv-feedback{position:fixed;pointer-events:none;z-index:2147483646;opacity:0}
+main#main .sv-illustrated.sv-mast{padding-right:36%;min-height:132px;flex-wrap:wrap;gap:12px}
+main#main .sv-illustrated.sv-mast>.sv-landscape{
+ position:absolute;inset:0 0 8px auto;width:35%;height:auto;max-height:none;mask-image:none;opacity:1;z-index:0
+}
+main#main .sv-illustrated.sv-mast .sv-landscape canvas{width:calc(100% - 32px);mask-image:linear-gradient(90deg,transparent,black 14%,black 91%,transparent)}
+main#main .sv-illustrated.sv-mast .sv-landscape button:not([hidden]){top:50%;right:0;translate:0 -50%;font-size:11px;opacity:.84}
+main#main .sv-illustrated.sv-mast>div:not(.sv-landscape){min-width:0;max-width:100%}
+@media(max-width:1000px){
+ main#main .sv-illustrated.sv-mast{padding-right:0;padding-bottom:88px}
+ main#main .sv-illustrated.sv-mast>.sv-landscape{inset:auto 0 5px;width:100%;height:76px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes sv-sweep{0%,18%{background-position:110% 0}82%,100%{background-position:-10% 0}}
+ html[data-motion=normal] .chart-heading .sv-sweep{background-image:linear-gradient(115deg,transparent 39%,#55e1b377 50%,transparent 61%);background-size:300% 100%;animation:sv-sweep 4s ease-in-out infinite}
+ html[data-motion=normal] main#main :is([data-flow-view],[data-conv-tab],[role=tab]){transition:background-color .22s,color .22s,box-shadow .28s}
+ @media(hover:hover){
+  html[data-motion=normal] .folio-rail nav a:hover .nav-ic{translate:2px 0}
+  html[data-motion=normal] .folio-rail .nav-ic{transition:translate .22s ease-out}
+ }
+}

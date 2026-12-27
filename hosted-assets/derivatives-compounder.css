@@ -160,6 +160,118 @@
   display: block;
 }
 
+/* Unified 0–100 Samatva Benchmark Meter */
+.sm-meter {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--ab-hairline, var(--t-rule));
+  background: var(--ab-bg-elevated, var(--ab-bg-floor));
+}
+.sm-meter.sm-excellent, .sm-meter.sm-good { border-left: 4px solid var(--ab-bull, #22c55e); }
+.sm-meter.sm-average { border-left: 4px solid var(--ab-accent, #f59e0b); }
+.sm-meter.sm-weak { border-left: 4px solid var(--ab-bear, #ef4444); }
+.sm-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.sm-title-wrap small { display: block; font-size: 11px; font-weight: 600; color: var(--ab-ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.sm-score-line { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.sm-score-line strong { font-size: 24px; line-height: 1; color: var(--ab-ink-primary); }
+.sm-score-line > span { font-size: 12px; color: var(--ab-ink-muted); }
+.sm-counts { font-size: 11.5px; color: var(--ab-ink-secondary); font-variant-numeric: tabular-nums; }
+.sm-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40fr 20fr 20fr 20fr;
+  height: 20px;
+  border-radius: 999px;
+  overflow: visible;
+  gap: 2px;
+}
+.sm-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: 650;
+  color: rgba(255,255,255,0.92);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.sm-seg:first-child { border-radius: 999px 0 0 999px; }
+.sm-seg.exc { border-radius: 0 999px 999px 0; }
+.sm-seg.weak { background: color-mix(in srgb, var(--ab-bear, #ef4444) 72%, transparent); }
+.sm-seg.avg { background: color-mix(in srgb, var(--ab-accent, #f59e0b) 78%, transparent); color: #111827; }
+.sm-seg.good { background: color-mix(in srgb, var(--ab-bull, #22c55e) 70%, transparent); }
+.sm-seg.exc { background: var(--ab-bull, #16a34a); }
+.sm-marker {
+  position: absolute;
+  top: -3px;
+  width: 6px;
+  height: 26px;
+  margin-left: -3px;
+  border-radius: 999px;
+  background: var(--ab-ink-primary, #f8fafc);
+  border: 2px solid var(--ab-bg-surface, #0f172a);
+  box-shadow: 0 1px 6px rgba(0,0,0,0.45);
+  pointer-events: none;
+}
+.sm-meaning { margin: 8px 0 0; font-size: 12px; color: var(--ab-ink-secondary); }
+.sm-note { color: var(--ab-ink-muted); font-size: 11px; }
+@media (max-width: 520px) {
+  .sm-seg span { font-size: 8.5px; }
+}
+
+/* Market Breadth Worm + Rollover & Carry Moat */
+.dx-worm-card {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--ab-hairline, var(--t-rule));
+  background: var(--ab-bg-elevated, var(--ab-bg-floor));
+}
+.dx-worm-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.dx-worm-head h3 { margin: 0 0 2px; font-size: 14px; display: flex; align-items: center; gap: 7px; }
+.dx-worm-head p { margin: 0; }
+.dx-worm-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.dx-worm-kpis small { display: block; font-size: 10.5px; color: var(--ab-ink-muted); }
+.dx-worm-kpis strong { font-size: 13.5px; }
+.dx-worm-svg { width: 100%; height: 132px; display: block; color: var(--ab-ink-primary); }
+.dx-worm-foot { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dx-term-svg { width: 100%; height: 38px; display: block; margin: 2px 0; }
+.dx-sec-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.dx-sec-chip {
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  border: 1px solid var(--ab-hairline, var(--t-rule));
+  background: var(--ab-bg-floor);
+  color: var(--ab-ink-secondary);
+  cursor: pointer;
+}
+.dx-sec-chip.bull { border-color: color-mix(in srgb, var(--ab-bull) 45%, transparent); }
+.dx-sec-chip.bear { border-color: color-mix(in srgb, var(--ab-bear) 45%, transparent); }
+.dx-sec-chip.active { background: color-mix(in srgb, var(--ab-accent) 18%, transparent); color: var(--ab-ink-primary); border-color: var(--ab-accent); font-weight: 650; }
+.dx-plain-guide summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--ab-accent); }
+
 /* Participant OI diverging bars */
 .dx-pos-headlines {
   display: grid;

@@ -32,14 +32,30 @@ export function attachResearch(host,data,{symbol,frame,benchmark,jump,asOf='',va
   evidence=structureEvidence(data.chart,{symbol,frame,pivot:pivotWidth()});
   const {rvol,trend,levels,zones,forming,unknown,bars}=evidence;
   const latest=bars.at(-1),intraday=/^[mh]\d/.test(frame);
-  setup.innerHTML='<p>Latest confirmed structure: <strong>'+(trend===1?'Bullish':trend===-1?'Bearish':trend===0?'No confirmed break':'Unavailable')+'</strong>'+
-   (forming?' · latest candle incomplete':unknown?' · latest completion unknown':'')+
-   '</p><p>RVOL20: '+(Number.isFinite(rvol)?num(rvol,2)+'×':'Unavailable')+' · current bar vs preceding 20 bars'+
-   (intraday?', not same-time-of-day':'')+'.</p><p>'+esc(levels.map(l=>l.side+' '+num(l.price,2)).join(' · ')||'Confirmed swing levels unavailable')+
-   ' · '+zones.length+' recent active wick gaps.</p>'+(latest?'<p>Provider: '+esc(latest.candle.source)+' · '+esc(latest.candle.adjustment)+'</p>':'');
-  const recent=evidence.events.slice(-45).reverse();
-  eventsHost.innerHTML=recent.length?'<p>Newest confirmation first · '+esc(version)+' · '+pivotWidth()+' bars each side for swings.</p><ol class="chart-event-list">'+recent.map((ev,i)=>'<li><button type="button" data-event="'+i+'">'+esc(ev.type)+' · '+num(ev.price,2)+'</button><small>Bar '+esc(date(ev.eventTime))+' · confirmed '+esc(date(ev.confirmationTime))+'</small></li>').join('')+'</ol>':'<p>No confirmed events in this history.</p>';
-  eventsHost.querySelectorAll('[data-event]').forEach(b=>b.onclick=()=>jump?.(recent[Number(b.dataset.event)].eventTime));
+  const trendLabel=trend===1?'BULLISH':trend===-1?'BEARISH':trend===0?'NEUTRAL':'—';
+  const trendCls=trend===1?'good':trend===-1?'bad':'';
+  const rvolTone=Number.isFinite(rvol)&&rvol>=1.5?'positive':'';
+  const stateTag=forming?'Forming candle':unknown?'Status unknown':'Confirmed close';
+  setup.innerHTML='<div class="rl-kpis">'+
+   '<div><small>Structure</small><strong><span class="pill '+trendCls+'">'+trendLabel+'</span></strong></div>'+
+   '<div><small>RVOL (20)</small><strong class="'+rvolTone+'">'+(Number.isFinite(rvol)?num(rvol,2)+'×':'—')+'</strong></div>'+
+   '<div><small>Active Gaps</small><strong>'+zones.length+'</strong></div></div>'+
+   '<p class="small muted" style="margin:6px 0 0">'+esc(stateTag)+(intraday?' · bar-vs-20-bar':'')+
+   (levels.length?' · '+esc(levels.slice(0,3).map(l=>l.side[0].toUpperCase()+' '+num(l.price,1)).join(' · ')):'')+
+   (latest?' · '+esc(latest.candle.source):'')+'</p>';
+  const allRecent=evidence.events.slice(-45).reverse();
+  const topEvents=allRecent.slice(0,12),olderEvents=allRecent.slice(12);
+  const evHtml=(ev,i)=>{
+   const up=/↑|\b(HL|HH|EQL)\b/i.test(ev.type||'');
+   const dn=/↓|\b(LH|LL|EQH)\b/i.test(ev.type||'');
+   const cls=up?'good':dn?'bad':'warn';
+   return '<li><button type="button" class="rl-ev-btn" data-event="'+i+'"><span class="pill '+cls+'">'+esc(ev.type)+'</span><b>'+num(ev.price,1)+'</b></button><small>'+esc(date(ev.eventTime))+'</small></li>';
+  };
+  eventsHost.innerHTML=allRecent.length
+   ?'<ol class="chart-event-list rl-events">'+topEvents.map((ev,i)=>evHtml(ev,i)).join('')+'</ol>'+
+    (olderEvents.length?'<details class="rl-adv-details" style="margin-top:6px"><summary>Older events ('+olderEvents.length+')</summary><ol class="chart-event-list rl-events" style="margin-top:4px">'+olderEvents.map((ev,i)=>evHtml(ev,i+topEvents.length)).join('')+'</ol></details>':'')
+   :'<p class="small muted">No confirmed structure events yet.</p>';
+  eventsHost.querySelectorAll('[data-event]').forEach(b=>b.onclick=()=>jump?.(allRecent[Number(b.dataset.event)].eventTime));
  }
  render();
  host.addEventListener('equora-pivot',render);

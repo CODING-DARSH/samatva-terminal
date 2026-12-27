@@ -184,21 +184,25 @@ export function attachPriceStudy(host, ctx, initial, choices = []) {
 
 import {attachStatus} from '/feed-status.js'
 const toolsList = [
-  ['conviction?view=leading','Leading Edge','P7 basket, VCP and swing signals'],
-  ['conviction','Conviction Engine','Swing scores and setup evidence'],
-  ['breakout-radar','Breakout &amp; pullback','VCP and logistic probability'],
-  ['strategy-backtest','Strategy backtest','Historical rule comparisons'],
- ['fundamentals','Company research','Financial statements and ratios'],
- ['business','Filings & peers','Company disclosures and comparisons'],
- ['exchange-of-hands','Ownership changes','Bulk deals and insider filings'],
- ['technicals','Charts','Price, volume and relative strength'],
+  ['compounders','Compounders (&gt;1Y)','Risk-adjusted 2×/3× odds, crash risk & real cash'],
+  ['breakout-radar','Breakout &amp; pullback','Build positions — entries, quantity &amp; stop-loss'],
+  ['market-breadth','Market breadth &amp; Worm','Check if most stocks are rising or falling'],
+  ['fundamentals','Company research','Read profits, debt, margins &amp; yearly growth'],
+  ['business','Filings &amp; peers','Download full company PDF &amp; compare rivals'],
+  ['exchange-of-hands','Ownership deals','Track big bulk deals &amp; promoter buying'],
+  ['money-flow','Money flow','See FII/DII buying, selling &amp; delivery'],
 ];
 
 export function marketDesk(ctx) {
   const date = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date());
   ctx.root.innerHTML =
     '<div class="folio-home">' +
-    '<header class="folio-title"><div><div class="folio-kicker">Indian equity research</div><h1>Market <em>Desk</em></h1><time>' + U.esc(date) + ' · IST</time><div class="sv-launch"><a href="#conviction?view=confirm">Confirm a stock <span aria-hidden="true">↗</span></a><a href="#technicals">Open charts <span aria-hidden="true">↗</span></a><a href="#conviction?view=leading">Leading Edge <span aria-hidden="true">↗</span></a></div></div></header>' +
+    '<header class="folio-title"><div><div class="folio-kicker">Indian equity research · Zero noise</div><h1>Market <em>Desk</em></h1><time>' + U.esc(date) + ' · IST</time>' +
+    '<nav class="sv-journey" aria-label="3-step research workflow">' +
+    '<a class="sv-step" href="#market-breadth"><span class="sv-step-num">01</span><span><strong>Market mood</strong><small>Breadth Worm &amp; thrust</small></span></a>' +
+    '<a class="sv-step" href="#compounders"><span class="sv-step-num">02</span><span><strong>Multibagger odds</strong><small>Risk-adjusted 2×/3× check</small></span></a>' +
+    '<a class="sv-step" href="#technicals"><span class="sv-step-num">03</span><span><strong>Chart &amp; levels</strong><small>Clean entries &amp; stops</small></span></a>' +
+    '</nav></div></header>' +
     '<div class="folio-board">' +
     '<section class="price-study" aria-label="Index history"></section>' +
     '<section class="folio-watch desk-rail-panel">' +

@@ -277,10 +277,10 @@ function create(P){
      const rows=await report(url,equityFields);
      if(!rows.length)return null;
      const br=equityBreadth(rows,'counts');
-     const summary={universe:br.universe,total:br.total,up:br.up,down:br.down,flat:br.flat};
+     const summary={date:url.match(/(\d{8})/)?.[1]?url.match(/(\d{8})/)[1].replace(/^(\d{2})(\d{2})(\d{4})$/,'$3-$2-$1'):null,universe:br.universe,total:br.total,up:br.up,down:br.down,flat:br.flat};
      if(edge&&summary.total>0){
       try{
-       const cUrl='https://equora-edge-cache.internal/mm-cnt-v1/'+encodeURIComponent(url);
+       const cUrl='https://equora-edge-cache.internal/mm-cnt-v2/'+encodeURIComponent(url);
        await caches.default.put(cUrl,new Response(JSON.stringify(summary),{headers:{'Content-Type':'application/json','Cache-Control':'public, max-age=3600'}}));
       }catch{}
      }
@@ -314,10 +314,31 @@ function create(P){
    const netBalance10dMeanPct=series.slice(0,10).length?100*series.slice(0,10).reduce((s,r)=>s+(r.total?balance(r):0),0)/series.slice(0,10).length:null;
    const zweigThrustActive=Boolean((advRatio10dPct>=61.5)||(advRatio5dPct>=63));
    const washoutZone=Boolean(advRatio10dPct!==null&&advRatio10dPct<=35);
+   // Build chronological Breadth "Worm" (Cumulative Net A-D Line + EMA5-EMA10 adapted McClellan Oscillator)
+   const chrono=series.filter(r=>r&&r.total>0).map((r,idx)=>({
+    date:r.date||(`S-${idx}`),
+    up:r.up,down:r.down,flat:r.flat,total:r.total,
+    netAd:(r.up||0)-(r.down||0),
+    advPct:(r.up+r.down)>0?Number((100*r.up/(r.up+r.down)).toFixed(1)):null,
+   })).reverse();
+   let cum=0,emaFast=null,emaSlow=null,summation=0;
+   const kFast=2/(5+1),kSlow=2/(10+1);
+   const wormSeries=chrono.map(pt=>{
+    cum+=pt.netAd;
+    emaFast=emaFast==null?pt.netAd:pt.netAd*kFast+emaFast*(1-kFast);
+    emaSlow=emaSlow==null?pt.netAd:pt.netAd*kSlow+emaSlow*(1-kSlow);
+    const osc=Number((emaFast-emaSlow).toFixed(0));
+    summation+=osc;
+    return {...pt,cumAd:cum,oscillator:osc,summation:Math.round(summation)};
+   });
+   const lastWorm=wormSeries.at(-1)||null;
+   const wormSlope5=wormSeries.length>=2?lastWorm.cumAd-wormSeries[Math.max(0,wormSeries.length-6)].cumAd:0;
+   const wormTrend=wormSlope5>400?'RISING':wormSlope5<-400?'FALLING':'FLAT';
    const regimeLabel=zweigThrustActive?'Broad Breadth Thrust Zone':washoutZone?'Oversold Breadth Washout Zone':
     (advRatio5dPct>=55&&close.analytics?.advTurnoverSharePct>=55)?'Healthy Risk-On Expansion':
     (advRatio5dPct>=50&&close.analytics?.advTurnoverSharePct<45)?'Divergent / Narrow Buying':'Balanced / Selective Participation';
-   return {date:close.date,percentile,sample:rawSample.length,lookback,minComparable,advRatioLatestPct,advRatio5dPct,advRatio10dPct,netBalance10dMeanPct,zweigThrustActive,washoutZone,regimeLabel};
+   return {date:close.date,percentile,sample:rawSample.length,lookback,minComparable,advRatioLatestPct,advRatio5dPct,advRatio10dPct,netBalance10dMeanPct,zweigThrustActive,washoutZone,regimeLabel,
+    worm:{trend:wormTrend,slope5:wormSlope5,latestCumAd:lastWorm?.cumAd??0,latestOsc:lastWorm?.oscillator??0,latestSummation:lastWorm?.summation??0,series:wormSeries}};
   }
   async function fiiDiiSnapshot(){
    try{

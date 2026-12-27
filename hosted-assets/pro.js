@@ -33,7 +33,7 @@ function chartContextModules(watchlist, studies = '') {
   ['futures','Futures','<div data-futures-evidence></div>'],
   ['watch','Watch',watchlist+'<div data-watch-evidence></div>'],
   ['studies','Studies','<div data-study-evidence></div>'+studies]];
- return '<aside class="pro-inspector below-chart desk-context folio-inspector" aria-label="Chart research" tabindex="-1"><header class="chart-research-heading"><h2>Research &amp; Levels</h2><button type="button" data-close-research aria-label="Hide chart research">×</button></header>'+
+ return '<aside class="pro-inspector below-chart desk-context folio-inspector" aria-label="Chart research" tabindex="-1"><header class="chart-research-heading"><h2>Research &amp; Levels</h2><div class="rl-head-actions"><button type="button" data-expand-research aria-pressed="false" aria-label="Expand research panel">Expand ⤢</button><button type="button" data-close-research aria-label="Hide chart research">×</button></div></header>'+
   '<div class="folio-inspector-tools" role="group" aria-label="Inspector view">'+panels.map(([key,label],i)=>'<button type="button" data-inspect="'+key+'" aria-pressed="'+(i===0)+'">'+label+'</button>').join('')+'</div>'+
   '<div class="folio-inspector-body">'+panels.map(([key,,html],i)=>'<div data-inspector-pane="'+key+'" '+(i?'hidden':'')+'>'+html+'</div>').join('')+'</div></aside>';
 }
@@ -57,6 +57,11 @@ function bindChartLayout(root, grid) {
   if(matchMedia('(max-width:1059px)').matches)inspector.scrollIntoView({block:'start'});
  });
  const apply = layout => {
+  if(layout==='focus'&&grid.classList.contains('room-research-focus')){
+   grid.classList.remove('room-research-focus');
+   const eb=inspector.querySelector('[data-expand-research]');
+   if(eb){eb.setAttribute('aria-pressed','false');eb.textContent='Expand ⤢';eb.setAttribute('aria-label','Expand research panel');}
+  }
   grid.classList.toggle('room-chart-focus', layout === 'focus');
   inspector.hidden=layout==='focus';
   if(!inspector.hidden){
@@ -77,7 +82,26 @@ function bindChartLayout(root, grid) {
  };
  toggle.hidden=false;
  toggle.onclick=()=>{select(inspector.hidden?'grid':'focus');if(!inspector.hidden&&matchMedia('(max-width:1059px)').matches)inspector.scrollIntoView({block:'start'});};
- inspector.querySelector('[data-close-research]').onclick=()=>{select('focus');toggle.focus({preventScroll:true});};
+ const expandBtn=inspector.querySelector('[data-expand-research]');
+ let expandedResearch=false;
+ const setResearchExpanded=on=>{
+  expandedResearch=Boolean(on);
+  grid.classList.toggle('room-research-focus',expandedResearch);
+  if(expandBtn){
+   expandBtn.setAttribute('aria-pressed',String(expandedResearch));
+   expandBtn.textContent=expandedResearch?'Restore ⤡':'Expand ⤢';
+   expandBtn.setAttribute('aria-label',expandedResearch?'Restore chart and research split view':'Expand research panel');
+  }
+  if(!expandedResearch)window.dispatchEvent(new Event('resize'));
+ };
+ if(expandBtn)expandBtn.onclick=()=>{
+  if(inspector.hidden)select('grid');
+  setResearchExpanded(!expandedResearch);
+ };
+ inspector.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'&&expandedResearch){setResearchExpanded(false);expandBtn?.focus({preventScroll:true});}
+ });
+ inspector.querySelector('[data-close-research]').onclick=()=>{if(expandedResearch)setResearchExpanded(false);select('focus');toggle.focus({preventScroll:true});};
  apply(selected);
  return select;
 }
@@ -464,7 +488,7 @@ if(active==='chart'){
   '<button id="pro-toggle-context">Move context beside chart</button>'+
   '<button id="replay-back">Replay previous session</button><button id="replay-next">Replay next session</button>'+
   '<button id="pro-save-layout">Save indicators</button>'+
-  '<a href="#conviction?'+new URLSearchParams({symbol})+'">Conviction Engine</a>'+
+  '<a href="#compounders?'+new URLSearchParams({view:'dossier',symbol})+'">Compounders (&gt;1Y)</a>'+
   '<a href="#breakout-radar?'+new URLSearchParams({symbol})+'">Breakout &amp; pullback</a>'+
   '<a href="#fundamentals?'+new URLSearchParams({symbol})+'">Company fundamentals</a>'+
   '<a href="#business?'+new URLSearchParams({symbol})+'">Filings &amp; peers</a>'+

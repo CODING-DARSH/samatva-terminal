@@ -109,12 +109,42 @@ export function derivativePriceZones(snapshot){
  })).sort((a,b)=>a.side.localeCompare(b.side)||Math.abs(a.distancePct)-Math.abs(b.distancePct));
 }
 
+// Standard normal CDF (Abramowitz & Stegun 7.1.26, max error < 7.5e-8) for BM first-passage benchmarks
+function stdNormCdf(x){
+ const s=x<0?-1:1,z=Math.abs(x)/Math.SQRT2,t=1/(1+0.3275911*z);
+ const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-z*z);
+ return 0.5*(1+s*y);
+}
+
+/**
+ * Rogers-Satchell (1991) + Parkinson (1980) 50/50 blended daily range volatility estimator.
+ * Drift-independent (unbiased on trend/selloff days) and ~5× more efficient than close-to-close.
+ * Input: array of completed daily OHLC objects {o, h, l, c}. Returns daily log-return σ (decimal).
+ */
+export function rogersSatchellParkinsonSigma(dailyOhlc){
+ const rows=(Array.isArray(dailyOhlc)?dailyOhlc:[]).filter(d=>finite(d?.o)&&finite(d?.h)&&finite(d?.l)&&finite(d?.c)&&d.o>0&&d.l>0&&d.c>0&&d.h>=d.l);
+ if(!rows.length)return null;
+ const ln4x2=4*Math.LN2;
+ let sumP=0,sumRS=0,n=0;
+ for(const d of rows){
+  const hi=Math.max(d.h,d.o,d.c),lo=Math.min(d.l,d.o,d.c);
+  const hl=Math.log(hi/lo);
+  const pVar=(hl*hl)/ln4x2;
+  const rsVar=Math.max(0,Math.log(hi/d.c)*Math.log(hi/d.o)+Math.log(lo/d.c)*Math.log(lo/d.o));
+  if(finite(pVar)&&finite(rsVar)){sumP+=pVar;sumRS+=rsVar;n++;}
+ }
+ if(!n)return null;
+ const blendedVar=0.5*(sumP/n)+0.5*(sumRS/n);
+ return blendedVar>0?Math.sqrt(blendedVar):null;
+}
+
 export function buildBuyerLadder({anchor,dailySigma,confluences=[],side='spot',futuresBasis=0,reference='anchor',sigmaSource='ATR'}={}){
  if(!finite(anchor)||anchor<=0||!finite(dailySigma)||dailySigma<=0){
   return {anchor:null,dailySigma:null,sigmaSource,neutralZone:null,ce:[],pe:[],all:[]};
  }
- const ceMults=[0.10,0.30,0.55];
- const peMults=[0.10,0.30,0.52];
+ // Symmetric unbiased multipliers (eliminates prior asymmetric 0.55 vs 0.52 overfit)
+ const mults=[0.10,0.30,0.55];
+ const relSigma=dailySigma/anchor;
  const snapRadius=dailySigma*0.065;
  const minStep=dailySigma*0.14;
  const dec=anchor>=1000?1:2;
@@ -124,12 +154,14 @@ export function buildBuyerLadder({anchor,dailySigma,confluences=[],side='spot',f
  const snapTier=(rawTarget,mult,dir,prevPrice)=>{
   const nearby=confluences
    .filter(c=>finite(c.value)&&Math.abs(c.value-rawTarget)<=snapRadius)
-   .filter(c=>prevPrice==null?true:(dir>0?c.value-prevPrice>=minStep:prevPrice-c.value>=minStep))
+   .filter(c=>prevPrice==null?(dir>0?c.value>anchor:c.value<anchor):(dir>0?c.value-prevPrice>=minStep:prevPrice-c.value>=minStep))
    .sort((a,b)=>(b.weight-a.weight)||(Math.abs(a.value-rawTarget)-Math.abs(b.value-rawTarget)));
   const snapped=nearby[0]||null;
   const chosen=snapped?snapped.value:rawTarget;
   const safeVal=prevPrice!=null&&(dir>0?chosen-prevPrice<minStep:prevPrice-chosen<minStep)?rawTarget:chosen;
-  const refs=[`${dir>0?'+':'−'}${mult.toFixed(2)}σ expected move (${sigmaSource})`];
+  // Exact driftless Brownian motion reflection-principle touch probability benchmark: P(max >= m*σ) = 2(1 - Φ(m))
+  const bmTouchPct=Math.round(200*(1-stdNormCdf(mult))*10)/10;
+  const refs=[`${dir>0?'+':'−'}${mult.toFixed(2)}σ lognormal (${sigmaSource} · BM touch ~${bmTouchPct}%)`];
   if(snapped){
    const uniq=[...new Set(nearby.filter(n=>Math.abs(n.value-safeVal)<=snapRadius*0.6).map(n=>n.source))];
    refs.push(...uniq.slice(0,3));
@@ -142,6 +174,7 @@ export function buildBuyerLadder({anchor,dailySigma,confluences=[],side='spot',f
    high:roundPx(safeVal+halfBand),
    distancePct:distPct,
    sigmaMult:Number((dir*mult).toFixed(2)),
+   bmTouchPct,
    touches:snapped?.touches||0,
    score:snapped?snapped.weight+1:1,
    oiTagged:nearby.some(n=>n.kind==='oi'),
@@ -153,14 +186,16 @@ export function buildBuyerLadder({anchor,dailySigma,confluences=[],side='spot',f
 
  const ce=[],pe=[];
  let prevCe=null;
- ceMults.forEach((m,i)=>{
-  const item=snapTier(anchor+m*dailySigma,m,1,prevCe);
+ mults.forEach((m,i)=>{
+  // Exact lognormal scaling S = O * exp(+m * σ) — strictly positive & consistent with Black-Scholes GBM
+  const item=snapTier(anchor*Math.exp(m*relSigma),m,1,prevCe);
   prevCe=item.price;
   ce.push({...item,tag:'CE'+(i+1)});
  });
  let prevPe=null;
- peMults.forEach((m,i)=>{
-  const item=snapTier(anchor-m*dailySigma,m,-1,prevPe);
+ mults.forEach((m,i)=>{
+  // Exact lognormal scaling S = O * exp(-m * σ)
+  const item=snapTier(anchor*Math.exp(-m*relSigma),m,-1,prevPe);
   prevPe=item.price;
   pe.push({...item,tag:'PE'+(i+1)});
  });
@@ -180,13 +215,15 @@ export function precisionBattleLevels(bars,index,derivativesData=null,{useFuture
  const bar=bars[index],price=bar?.c;
  if(!bar||!finite(price)||price<=0)return {spotPrice:null,anchor:null,dailySigma:null,sigmaSource:null,neutralZone:null,ce:[],pe:[],all:[],oiWalls:[]};
 
+ // Scan up to 1,500 bars back so 1m/3m charts ALWAYS reach true 09:15 IST Day Open & prior sessions
+ const scanStart=Math.max(0,index-1499),fullWindow=bars.slice(scanStart,index+1);
  const start=Math.max(0,index-239),window=bars.slice(start,index+1);
  const atr=finite(bar.atr)&&bar.atr>0?bar.atr:price*.003;
  const raw=[];
 
- // Group intraday bars by IST date to compute daily H-L range and session landmarks
+ // Group intraday bars by IST date using fullWindow (never truncated at 240 bars)
  const dayMap=new Map();
- for(const row of window){
+ for(const row of fullWindow){
   if(!finite(row.t))continue;
   const k=istDateKey(row.t);
   let bucket=dayMap.get(k);
@@ -194,40 +231,61 @@ export function precisionBattleLevels(bars,index,derivativesData=null,{useFuture
   bucket.push(row);
  }
  const dayKeys=[...dayMap.keys()].sort();
- const isIntraday=window.length>=2&&((window.at(-1).t-window[0].t)/Math.max(1,window.length-1))<12*3600000;
+ const barStepMs=fullWindow.length>=2?Math.max(60000,(fullWindow.at(-1).t-fullWindow[0].t)/Math.max(1,fullWindow.length-1)):15*60000;
+ const isIntraday=fullWindow.length>=2&&barStepMs<12*3600000;
+ const todayBars=dayKeys.length?dayMap.get(dayKeys[dayKeys.length-1]):[];
 
- // Compute 1σ daily expected move: prefer option-implied ATM IV, fallback to daily ATR * 0.75
+ // Lock anchor BEFORE computing dailySigma & confluence filters so levels never drift or repaint intraday
+ let anchorSpot=price,refLabel='chart close';
+ if(isIntraday&&todayBars.length&&finite(todayBars[0].o)&&todayBars[0].o>0){
+  anchorSpot=todayBars[0].o;
+  refLabel='Day Open';
+ }else if(!isIntraday&&index>=1&&finite(bars[index-1]?.c)&&bars[index-1].c>0){
+  anchorSpot=bars[index-1].c;
+  refLabel='Prev Close';
+ }
+
+ // Compute 1σ daily expected move from anchorSpot:
+ // Priority 1: Live ATM Implied Volatility (risk-neutral forward-looking σ = IV / √252)
+ // Priority 2: Rogers-Satchell (1991) + Parkinson (1980) 50/50 blended daily range volatility
+ // Priority 3: Scaled intraday ATR / daily ATR fallback
  let dailySigma=null,sigmaSource='Daily ATR';
  const atmIv=derivativesData?.summary?.atmIV??derivativesData?.atmIV;
  if(finite(atmIv)&&atmIv>2&&atmIv<150){
-  dailySigma=price*(atmIv/100)/Math.sqrt(252);
+  dailySigma=anchorSpot*(atmIv/100)/Math.sqrt(252);
   sigmaSource=`ATM IV ${atmIv.toFixed(1)}%`;
  }else if(isIntraday){
-  const fullDays=dayKeys.slice(0,-1).map(k=>{
+  const completedOhlc=dayKeys.slice(0,-1).slice(-20).map(k=>{
    const b=dayMap.get(k);
-   return b.length>=5?Math.max(...b.map(r=>r.h))-Math.min(...b.map(r=>r.l)):null;
-  }).filter(v=>finite(v)&&v>0);
-  if(fullDays.length>=2){
-   const sorted=[...fullDays].sort((a,b)=>a-b);
-   const med=sorted[Math.floor(sorted.length/2)];
-   dailySigma=med*0.75;
-   sigmaSource=`${fullDays.length}d median range`;
+   if(!b||b.length<5)return null;
+   return {o:b[0].o,h:Math.max(...b.map(r=>r.h)),l:Math.min(...b.map(r=>r.l)),c:b[b.length-1].c};
+  }).filter(Boolean);
+  const rsp=completedOhlc.length>=2?rogersSatchellParkinsonSigma(completedOhlc):null;
+  if(finite(rsp)&&rsp>0){
+   dailySigma=anchorSpot*rsp;
+   sigmaSource=`RS+Parkinson ${completedOhlc.length}d`;
   }else{
-   const avgStepMs=Math.max(60000,(window.at(-1).t-window[0].t)/Math.max(1,window.length-1));
-   const barsPerDay=Math.max(1,Math.min(75,(6.25*3600000)/avgStepMs));
+   const barsPerDay=Math.max(1,Math.min(375,(6.25*3600000)/barStepMs));
    dailySigma=atr*Math.sqrt(barsPerDay)*0.55;
    sigmaSource='Scaled intraday ATR';
   }
  }else{
-  dailySigma=atr*0.75;
-  sigmaSource='Daily ATR (14)';
+  const priorDailyOhlc=fullWindow.slice(-21,-1).map(r=>({o:r.o,h:r.h,l:r.l,c:r.c}));
+  const rsp=priorDailyOhlc.length>=5?rogersSatchellParkinsonSigma(priorDailyOhlc):null;
+  if(finite(rsp)&&rsp>0){
+   dailySigma=anchorSpot*rsp;
+   sigmaSource=`RS+Parkinson ${priorDailyOhlc.length}d`;
+  }else{
+   dailySigma=atr*0.75;
+   sigmaSource='Daily ATR (14)';
+  }
  }
- dailySigma=Math.max(price*0.004,Math.min(price*0.055,dailySigma));
+ dailySigma=Math.max(anchorSpot*0.004,Math.min(anchorSpot*0.055,dailySigma));
 
  const basis=(useFuturesBasis&&finite(derivativesData?.futuresBasis))?derivativesData.futuresBasis:0;
  const push=(value,weight,source,kind='tech')=>{
   if(!finite(value)||value<=0)return;
-  if(Math.abs(value-price)/price>0.03)return;
+  if(Math.abs(value-anchorSpot)/anchorSpot>0.03)return;
   raw.push({value:value+basis,weight,source,kind});
  };
 
@@ -263,11 +321,10 @@ export function precisionBattleLevels(bars,index,derivativesData=null,{useFuture
   push(prev.c-range*1.1/4,1.9,'Camarilla L3','camarilla');
  }
 
- const todayBars=dayKeys.length?dayMap.get(dayKeys[dayKeys.length-1]):[];
  if(todayBars.length>1){
   push(todayBars[0].o,1.5,'Session Open','session');
   const firstTime=todayBars[0].t;
-  const ibBars=todayBars.filter(r=>r.t<=firstTime+45*60000);
+  const ibBars=todayBars.filter(r=>r.t<firstTime+45*60000);
   if(ibBars.length){
    push(Math.max(...ibBars.map(r=>r.h)),1.8,'IB High','session');
    push(Math.min(...ibBars.map(r=>r.l)),1.8,'IB Low','session');
@@ -306,12 +363,6 @@ export function precisionBattleLevels(bars,index,derivativesData=null,{useFuture
   if(finite(derivativesData.maxPain))push(derivativesData.maxPain,1.8,'Max Pain','oi');
  }
 
- // Choose equilibrium anchor tightly around live action (never distant monthly pivots)
- let anchorSpot=price,refLabel='chart close';
- if(isIntraday&&finite(bar.sessionVWAP)&&Math.abs(bar.sessionVWAP-price)<=dailySigma*0.6){
-  anchorSpot=bar.sessionVWAP;
-  refLabel='Session VWAP';
- }
  const ladder=buildBuyerLadder({
   anchor:anchorSpot+basis,
   dailySigma,
@@ -322,7 +373,7 @@ export function precisionBattleLevels(bars,index,derivativesData=null,{useFuture
   sigmaSource,
  });
 
- // Compute 30m Opening Range Breakout (ORB) confirmation state — causal (cuts morning whipsaws ~50% in IS/OOS test)
+ // True 30m Opening Range Breakout (ORB) confirmation state — causal across ALL timeframes (1m, 3m, 5m, 15m, 30m)
  let orbHigh=null,orbLow=null,orbReady=false;
  if(isIntraday&&todayBars.length){
   const t0=todayBars[0].t;
@@ -330,7 +381,8 @@ export function precisionBattleLevels(bars,index,derivativesData=null,{useFuture
   if(orbBars.length){
    orbHigh=Number((Math.max(...orbBars.map(r=>r.h))+basis).toFixed(anchorSpot>=1000?1:2));
    orbLow=Number((Math.min(...orbBars.map(r=>r.l))+basis).toFixed(anchorSpot>=1000?1:2));
-   orbReady=(bar.t-t0)>=30*60000||todayBars.length>=3;
+   const inferredStep=todayBars.length>=2?Math.max(60000,Math.min(...todayBars.slice(1).map((r,i)=>r.t-todayBars[i].t).filter(d=>d>0))):barStepMs;
+   orbReady=(bar.t+inferredStep-t0)>=30*60000;
   }
  }
  const liveRef=price+basis;

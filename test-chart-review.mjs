@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {sweep,closed,riskPlan,readSetup} from './hosted-assets/chart-review-core.js';
+import {structureStudies} from './hosted-assets/chart-studies.js';
+const daily=Array.from({length:22},(_,i)=>({t:Date.UTC(2026,1,2+i),c:100,h:102,l:98,o:99,v:500}));
+daily[20]={...daily[20],l:95,c:101};
+daily[21]={...daily[21],l:90,h:110};
+const series=structureStudies(daily);
+assert.equal(sweep(series[20],'daily').side,1);
+assert.equal(sweep({...series[20],partial:true},'daily'),null);
+assert.equal(sweep(series[21],'daily').side,0);
+assert.equal(closed({...series[20],candle:{finalized:false}}),false);
+assert.equal(readSetup(series.slice(0,21),'daily').pattern,'Failed breakdown');
+assert.deepEqual(structureStudies(daily.slice(0,21)).at(-1).structure,series[20].structure);
+assert.equal(riskPlan(100,105,90).multiple,2);
+assert.equal(riskPlan(100,95,110).side,'Long');
+assert.equal(riskPlan(100,101,110),null);
+console.log('Chart review tests passed');

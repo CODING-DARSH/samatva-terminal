@@ -28,8 +28,67 @@ export async function marketBreadth(ctx){
   for(const choice of viewButtons)choice.setAttribute('aria-pressed',String(choice===button));
  };
  const refresh=root.querySelector('[data-breadth-refresh]');
- let close=null,live=null,loadingClose=false,loadingLive=false;
+ let close=null,live=null,wormStats=null,loadingClose=false,loadingLive=false,loadingWorm=false;
  let query='',direction='all',sort='change',minDeliv='0',page=0;
+
+ function renderWormCard(stats){
+  const w=stats?.worm;
+  const pts=Array.isArray(w?.series)?w.series:[];
+  if(pts.length<3)return '<div class="dx-worm-card"><p class="small muted">Building the Market Breadth Worm (needs ≥3 completed NSE sessions)…</p></div>';
+  const W=640,H=132,padL=42,padR=14,padT=14,padB=22;
+  const vals=pts.map(p=>p.cumAd);
+  const lo=Math.min(0,...vals),hi=Math.max(0,...vals),span=Math.max(1,hi-lo);
+  const xOf=i=>padL+(i/Math.max(1,pts.length-1))*(W-padL-padR);
+  const yOf=v=>padT+(hi-v)/span*(H-padT-padB);
+  const zeroY=yOf(0);
+  const lineD=pts.map((p,i)=>`${i?'L':'M'}${xOf(i).toFixed(1)},${yOf(p.cumAd).toFixed(1)}`).join(' ');
+  const areaD=`M${xOf(0).toFixed(1)},${zeroY.toFixed(1)} `+pts.map((p,i)=>`L${xOf(i).toFixed(1)},${yOf(p.cumAd).toFixed(1)}`).join(' ')+` L${xOf(pts.length-1).toFixed(1)},${zeroY.toFixed(1)} Z`;
+  const rising=w.trend==='RISING',falling=w.trend==='FALLING';
+  const stroke=rising?'var(--ab-bull, #22c55e)':falling?'var(--ab-bear, #ef4444)':'var(--ab-accent, #f59e0b)';
+  const pillCls=rising?'good':falling?'bad':'warn';
+  const plain=rising?'Broad buying momentum — more stocks joining the rally.':falling?'Broad selling drift — rallies losing participation.':'Sideways / selective tape — stock-picking dominates.';
+  const oscTone=(w.latestOsc||0)>0?'positive':(w.latestOsc||0)<0?'negative':'';
+  const firstDate=pts[0].date||'',lastDate=pts.at(-1).date||'';
+  return `<div class="dx-worm-card">
+   <div class="dx-worm-head">
+    <div><h3>Market Breadth Worm <span class="pill ${pillCls}">${U.esc(w.trend)}</span></h3><p class="small muted">${U.esc(plain)}</p></div>
+    <div class="dx-worm-kpis">
+     <div><small>Net Cum A−D</small><strong class="${w.latestCumAd>0?'positive':w.latestCumAd<0?'negative':''}">${w.latestCumAd>0?'+':''}${U.num(w.latestCumAd,0)}</strong></div>
+     <div><small>5D Slope</small><strong class="${w.slope5>0?'positive':w.slope5<0?'negative':''}">${w.slope5>0?'+':''}${U.num(w.slope5,0)}</strong></div>
+     <div><small>Oscillator (5−10)</small><strong class="${oscTone}">${w.latestOsc>0?'+':''}${U.num(w.latestOsc,0)}</strong></div>
+     <div><small>10D Up Ratio</small><strong>${Number.isFinite(stats.advRatio10dPct)?U.num(stats.advRatio10dPct,1)+'%':'—'}</strong></div>
+    </div>
+   </div>
+   <svg class="dx-worm-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Market Breadth Worm cumulative Advance-Decline trend">
+    <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W-padR}" y2="${zeroY.toFixed(1)}" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="4 3"/>
+    <path d="${areaD}" fill="${stroke}" fill-opacity="0.14"/>
+    <path d="${lineD}" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${xOf(pts.length-1).toFixed(1)}" cy="${yOf(vals.at(-1)).toFixed(1)}" r="3.8" fill="${stroke}"/>
+    <text x="${padL}" y="${H-5}" font-size="10" fill="currentColor" opacity="0.6">${U.esc(firstDate)}</text>
+    <text x="${W-padR}" y="${H-5}" font-size="10" text-anchor="end" fill="currentColor" opacity="0.6">${U.esc(lastDate)}</text>
+    <text x="${padL-6}" y="${padT+6}" font-size="10" text-anchor="end" fill="currentColor" opacity="0.6">${hi>0?'+':''}${Math.round(hi)}</text>
+    <text x="${padL-6}" y="${H-padB}" font-size="10" text-anchor="end" fill="currentColor" opacity="0.6">${Math.round(lo)}</text>
+   </svg>
+   <div class="dx-worm-foot">${stats.zweigThrustActive?'<span class="pill good">Breadth Thrust (≥61.5%)</span> ':stats.washoutZone?'<span class="pill bad">Oversold Washout (≤35%)</span> ':''}<span class="small muted">Cumulative (Advances − Declines) across ${pts.length} comparable NSE closes · Oscillator = EMA5 − EMA10 of daily Net A−D · Summation ${w.latestSummation>0?'+':''}${U.num(w.latestSummation,0)}.</span></div>
+  </div>`;
+ }
+
+ async function loadWorm(){
+  if(loadingWorm||wormStats||!ctx.valid())return;
+  loadingWorm=true;
+  try{
+   const s=await D.api('market-breadth?view=statistics');
+   if(!ctx.valid())return;
+   wormStats=s;
+   const slotLive=indices.querySelector('[data-worm-slot]');
+   if(slotLive)slotLive.innerHTML=renderWormCard(wormStats);
+   const slotClose=closing.querySelector('[data-worm-slot]');
+   if(slotClose)slotClose.innerHTML=renderWormCard(wormStats);
+  }catch{
+   const slotLive=indices.querySelector('[data-worm-slot]');
+   if(slotLive)slotLive.innerHTML='';
+  }finally{loadingWorm=false;}
+ }
 
  function paintRows(){
   const delFloor=Number(minDeliv)||0;
@@ -83,6 +142,7 @@ function verdictBannerHtml(up,down,flat){
    `<div class="kpi"><small>Delivery-Backed Advances</small><strong class="${(a.deliveryConvictionPct??0)>=50?'positive':''}">${Number.isFinite(a.deliveryConvictionPct)?U.num(a.deliveryConvictionPct,1)+'%':'—'}</strong><span>Advancers ≥₹1 Cr w/ Del ≥45% (${a.advLiquidCount||0} liq)</span></div>`+
    `<div class="kpi"><small>Tail Dispersion &amp; Crowding</small><strong><span class="positive">+5%: ${U.num(a.extremeUp5Pct||0,0)}</span> · <span class="negative">−5%: ${U.num(a.extremeDown5Pct||0,0)}</span></strong><span>Top-10 share ${Number.isFinite(a.top10TurnoverSharePct)?U.num(a.top10TurnoverSharePct,1)+'%':'—'} · Med Del ${Number.isFinite(a.medianDeliveryPct)?U.num(a.medianDeliveryPct,1)+'%':'—'}</span></div>`+
    '</div>'+
+   '<div data-worm-slot>'+(wormStats?renderWormCard(wormStats):U.loading('Loading Market Breadth Worm…'))+'</div>'+
    '<div data-breadth-regime-bar class="section"></div>'+
    '<details data-breadth-statistics><summary>Historical breadth regime &amp; Zweig thrust statistics</summary><p role="status">Click to verify historical breadth percentile…</p></details>'+
    (close.date<close.expected?U.note(`The closing report for ${close.expected} is unavailable. Showing the last available report.`,true):'')+
@@ -134,7 +194,7 @@ function verdictBannerHtml(up,down,flat){
   const broad=ordered.find(row=>row.name==='NIFTY 500')||ordered[0];
   indices.innerHTML=U.card('Intraday NSE index breadth',U.note(snapshotLabel(live.at)+' · '+U.num(live.rows.length,0)+' indices reporting')+
    (broad?'<div class="folio-participation"><h3>'+U.esc(broad.name)+'</h3>'+verdictBannerHtml(broad.up,broad.down,broad.flat)+'<div class="folio-balance" aria-hidden="true">'+[broad.up,broad.down,broad.flat].map(n=>'<i style="flex:'+Math.max(0,Number(n)||0)+'"></i>').join('')+'</div><div class="breadth-stats pad">'+[['Advancing',broad.up,'positive'],['Declining',broad.down,'negative'],['Unchanged',broad.flat,'']].map(([label,count,tone])=>'<div><span>'+label+'</span><strong class="'+tone+'">'+U.num(count,0)+'</strong></div>').join('')+'</div><p class="pad muted">'+U.esc(broad.name)+' · '+U.num(broad.total,0)+' constituents reported</p></div>':'')+
-   '<figure class="breadth-comparison"><figcaption>Participation across broad indices</figcaption><div class="breadth-key"><span>Advancing</span><span>Declining</span><span>Unchanged</span></div>'+ordered.filter(r=>names.includes(r.name)&&r.total>0).slice(0,6).map(r=>'<div class="breadth-strip"><span>'+U.esc(r.name)+'</span><div class="folio-balance" role="img" aria-label="'+U.esc(r.up+' advancing, '+r.down+' declining, '+r.flat+' unchanged')+'">'+[r.up,r.down,r.flat].map(n=>'<i style="flex:'+Math.max(0,Number(n)||0)+'"></i>').join('')+'</div><b>'+U.num(100*r.up/r.total,0)+'% up</b></div>').join('')+'</figure><details class="breadth-index-table"><summary>All index counts ('+ordered.length+')</summary>'+
+   '<figure class="breadth-comparison"><figcaption>Participation across broad indices</figcaption><div class="breadth-key"><span>Advancing</span><span>Declining</span><span>Unchanged</span></div>'+ordered.filter(r=>names.includes(r.name)&&r.total>0).slice(0,6).map(r=>'<div class="breadth-strip"><span>'+U.esc(r.name)+'</span><div class="folio-balance" role="img" aria-label="'+U.esc(r.up+' advancing, '+r.down+' declining, '+r.flat+' unchanged')+'">'+[r.up,r.down,r.flat].map(n=>'<i style="flex:'+Math.max(0,Number(n)||0)+'"></i>').join('')+'</div><b>'+U.num(100*r.up/r.total,0)+'% up</b></div>').join('')+'</figure><div data-worm-slot>'+(wormStats?renderWormCard(wormStats):U.loading('Loading Market Breadth Worm…'))+'</div><details class="breadth-index-table"><summary>All index counts ('+ordered.length+')</summary>'+
    U.table(['Index','Up','Down','Flat','Total','Balance'],ordered.map(row=>[row.name,U.raw('<span class="positive">'+U.num(row.up,0)+'</span>'),U.raw('<span class="negative">'+U.num(row.down,0)+'</span>'),U.num(row.flat,0),U.num(row.total,0),balance(row)]))+
    '</details><p>Index counts can overlap and are reported separately from the market-wide close.</p>');
   if(tableOpen)indices.querySelector('.breadth-index-table').open=true;
@@ -180,6 +240,7 @@ function verdictBannerHtml(up,down,flat){
 
  const refreshVisible=()=>{
   if(!ctx.valid()||document.hidden)return;
+  if(!wormStats)void loadWorm();
   return closing.hidden?loadIndices():loadClose();
  };
  refresh.onclick=async()=>{

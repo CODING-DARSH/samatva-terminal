@@ -1,0 +1,44 @@
+{
+  "naive_55d_breakout": {
+    "n": 131,
+    "winRatePct": 37.4,
+    "targetFirstPct": 7.6,
+    "meanNetRetPct": -0.975,
+    "profitFactor": 0.53
+  },
+  "early_coil_vcp_sr": {
+    "n": 138,
+    "winRatePct": 44.2,
+    "targetFirstPct": 5.1,
+    "meanNetRetPct": -0.544,
+    "profitFactor": 0.7
+  },
+  "early_breakout_vcp_hawkes": {
+    "n": 107,
+    "winRatePct": 28,
+    "targetFirstPct": 5.6,
+    "meanNetRetPct": -1.756,
+    "profitFactor": 0.3
+  },
+  "pullback_ou_reclaim": {
+    "n": 98,
+    "winRatePct": 34.7,
+    "targetFirstPct": 6.1,
+    "meanNetRetPct": -1.004,
+    "profitFactor": 0.53
+  },
+  "global_composite_confirmed": {
+    "n": 130,
+    "winRatePct": 29.2,
+    "targetFirstPct": 5.4,
+    "meanNetRetPct": -1.623,
+    "profitFactor": 0.34
+  },
+  "global_composite_conformal_sl_tgt": {
+    "n": 130,
+    "winRatePct": 31.5,
+    "targetFirstPct": 6.2,
+    "meanNetRetPct": -1.399,
+    "profitFactor": 0.41
+  }
+}

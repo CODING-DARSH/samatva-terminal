@@ -10,6 +10,7 @@
  */
 import * as U from '/ui.js';
 import * as D from '/data.js';
+import { scoreChecks, renderScoreMeter } from './score-meter.js';
 import {
   fin,
   evaluateS2P,
@@ -81,9 +82,9 @@ export async function breakoutLab(ctx) {
 
   ctx.root.innerHTML = U.head(
     'Breakout & pullback',
-    'All ~2,357 NSE equities, deep S2P E1_TrendRS | R25 | L10 scanner, interactive level chart, and synced runner tracker.',
-    `<div class="actions"><a class="button" href="#conviction?view=check&symbol=${encodeURIComponent(currentSymbol)}" data-bo-conv-link>Conviction ↗</a><a class="button" href="#technicals?symbol=${encodeURIComponent(currentSymbol)}" data-bo-chart-link>Full Studio Chart ↗</a></div>`,
-    'S2P E1_TrendRS · R25 · L10'
+    'Use this tab to BUILD your position — spot breakout or dip entries, calculate exact share quantity, set stop-loss & trailing exits, and track open trades.',
+    `<div class="actions"><a class="button" href="#compounders?view=dossier&symbol=${encodeURIComponent(currentSymbol)}" data-bo-conv-link>Compounder Odds ↗</a><a class="button" href="#technicals?symbol=${encodeURIComponent(currentSymbol)}" data-bo-chart-link>Full Studio Chart ↗</a></div>`,
+    'Plan & Size Positions'
   ) + `
   <section class="s2p-shell">
     <div class="s2p-bar">
@@ -220,7 +221,7 @@ export async function breakoutLab(ctx) {
   function syncLinks(sym) {
     const c = ctx.root.querySelector('[data-bo-conv-link]');
     const ch = ctx.root.querySelector('[data-bo-chart-link]');
-    if (c) c.href = `#conviction?view=check&symbol=${encodeURIComponent(sym)}`;
+    if (c) c.href = `#compounders?view=dossier&symbol=${encodeURIComponent(sym)}`;
     if (ch) ch.href = `#technicals?symbol=${encodeURIComponent(sym)}`;
   }
 
@@ -592,7 +593,13 @@ export async function breakoutLab(ctx) {
     const defaultExit = Number((lv.close * 1.12).toFixed(2));
     const toneClass = res.statusTone === 'good' ? 'tone-good' : res.statusTone === 'bad' ? 'tone-bad' : 'tone-warn';
 
+    const boScore = scoreChecks([
+      ...(res.e1Checks || []).map((g) => ({ label: g.label, status: g.status === 'PASS' ? 'pass' : g.status === 'FAIL' ? 'fail' : 'na' })),
+      { label: 'Setup Stage', status: res.statusTone === 'good' ? 'pass' : res.statusTone === 'bad' ? 'fail' : 'warn' },
+      { label: 'Hard-Stop Risk', status: fin(lv.stopRiskPct) ? (lv.stopRiskPct <= 8 ? 'pass' : lv.stopRiskPct <= 13 ? 'warn' : 'fail') : 'na' },
+    ], { requireAll: true });
     planOut.innerHTML = `
+      ${renderScoreMeter(boScore, `${res.symbol} · Setup Benchmark`, 'Evaluates all trend/RS gates, setup stage & hard-stop risk before scoring · NOT a win-rate forecast.')}
       <div class="s2p-verdict ${toneClass}">
         <div>
           <div class="s2p-verdict-title">
@@ -605,7 +612,7 @@ export async function breakoutLab(ctx) {
           <div class="s2p-meta" style="margin-top:4px">Completed close ${e(res.asOf)} · E1_TrendRS: ${res.e1Pass === true ? '<strong class="positive">PASS (3/3)</strong>' : res.e1Pass === false ? '<strong class="negative">FAIL</strong>' : 'PARTIAL DATA'} · RS63 ${fmtSigned(res.metrics?.rs63, ' pp', 1)} · RVOL20 ${fin(res.metrics?.rvol20) ? res.metrics.rvol20.toFixed(2) + '×' : '—'}</div>
         </div>
         <div class="actions">
-          <a class="button" href="#conviction?view=check&symbol=${encodeURIComponent(res.symbol)}">Full Checklist ↗</a>
+          <a class="button" href="#compounders?view=dossier&symbol=${encodeURIComponent(res.symbol)}">Compounder Odds ↗</a>
           <a class="button" href="#technicals?symbol=${encodeURIComponent(res.symbol)}">Full Studio Chart ↗</a>
         </div>
       </div>
@@ -854,7 +861,15 @@ export async function breakoutLab(ctx) {
 
   // Event wiring
   ctx.root.querySelectorAll('[data-bo-tab]').forEach((b) => { b.onclick = () => handleTabClick(b.dataset.boTab); });
-  focusForm.onsubmit = (ev) => { ev.preventDefault(); void openPlan(focusForm.elements.symbol.value); };
+  focusForm.onsubmit = async (ev) => {
+    ev.preventDefault();
+    const raw = focusForm.elements.symbol.value.trim();
+    if (!raw) return;
+    let sym = raw;
+    try { const r = await D.resolveSymbol(raw); if (r) sym = r; } catch {}
+    focusForm.elements.symbol.value = sym;
+    void openPlan(sym);
+  };
   uniSel.onchange = () => {
     customWrap.hidden = uniSel.value !== 'custom';
     page = 1;

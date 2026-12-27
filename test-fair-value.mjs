@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {valuation,project} from './hosted-assets/fair-value.js';
+const now=Date.parse('2026-12-13'),d={quoteDate:'2026-12-11',metrics:{marketCap:1e10,totalDebtCr:100,totalCashCr:30,bookValue:100,roe:13},priceContext:{close:100,sector:'Manufacturing'},history:[2023,2024,2025,2026].map(y=>({year:'Mar '+y,fcf:120,sales:1000}))};
+const model=valuation(d,now);
+assert.equal(model.shares,10);
+assert(Math.abs(model.fair-93)<1e-6);
+assert(Math.abs(model.grid[1][1]-model.fair)<1e-7);
+assert(model.grid[0][1]>model.fair&&model.grid[2][1]<model.fair);
+assert(model.grid[1][0]<model.fair&&model.grid[1][2]>model.fair);
+assert.equal(project(100,.1,.05,.05),null);
+assert(Math.abs(valuation({...d,bank:true},now).fair-100)<1e-7);
+for(const change of [{history:d.history.slice(1)},{quoteDate:'2026-09-11'},{metrics:{...d.metrics,totalCashCr:null}},{history:d.history.map((r,i)=>i===3?{...r,fcf:-1}:r)},{bank:true,metrics:{roe:4,bookValue:10}},{history:[d.history[1],...d.history.slice(1)]}])assert(valuation({...d,...change},now).why);
+console.log('Cash flow, implied shares, financing, sensitivity, bank and data coverage checks passed');

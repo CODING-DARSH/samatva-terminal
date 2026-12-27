@@ -228,31 +228,7 @@ async function loadProfile(symbol) {
     shareholders: shpTbl.number('No. of Shareholders', period),
   }));
 
-  // Compute niche compounder trajectory signals (causal arithmetic from parsed rows)
-  const latestYr = historyRows.at(-1) || {};
-  const yr3 = historyRows.length >= 4 ? historyRows.at(-4) : historyRows[0] || {};
-  const last3 = historyRows.slice(-3);
-  const sum3Cfo = last3.reduce((s, r) => s + (Number.isFinite(r.cfo) ? r.cfo : 0), 0);
-  const sum3Pat = last3.reduce((s, r) => s + (Number.isFinite(r.profit) ? r.profit : 0), 0);
-  const cfoToPat3Y = last3.length >= 2 && sum3Pat > 0 && last3.some(r => Number.isFinite(r.cfo)) ? sum3Cfo / sum3Pat : null;
-  const cfoToPatLatest = Number.isFinite(latestYr.cfo) && Number.isFinite(latestYr.profit) && latestYr.profit > 0 ? latestYr.cfo / latestYr.profit : null;
-  const cwipToFixedPct = Number.isFinite(latestYr.cwip) && Number.isFinite(latestYr.fixedAssets) && latestYr.fixedAssets > 0 ? (100 * latestYr.cwip) / latestYr.fixedAssets : null;
-  const equityDilution3Y = Number.isFinite(latestYr.equityCap) && Number.isFinite(yr3.equityCap) && yr3.equityCap > 0 ? (100 * (latestYr.equityCap - yr3.equityCap)) / yr3.equityCap : null;
-  const opmExpansion3Y = Number.isFinite(latestYr.opm) && Number.isFinite(yr3.opm) ? latestYr.opm - yr3.opm : null;
-  const interestCoverage = Number.isFinite(latestYr.operatingProfit) && Number.isFinite(latestYr.interest) && latestYr.interest > 0 ? latestYr.operatingProfit / latestYr.interest : null;
-  const sLast = shareholding.at(-1) || {}, sPrev = shareholding.at(-2) || {}, sYoy = shareholding.length >= 5 ? shareholding.at(-5) : shareholding[0] || {};
-  const promoterQoqDelta = Number.isFinite(sLast.promoters) && Number.isFinite(sPrev.promoters) ? sLast.promoters - sPrev.promoters : null;
-  const promoterYoyDelta = Number.isFinite(sLast.promoters) && Number.isFinite(sYoy.promoters) && sLast.period !== sYoy.period ? sLast.promoters - sYoy.promoters : null;
-  const fiiDiiQoqDelta = Number.isFinite(sLast.fii) && Number.isFinite(sPrev.fii) && Number.isFinite(sLast.dii) && Number.isFinite(sPrev.dii)
-    ? (sLast.fii + sLast.dii) - (sPrev.fii + sPrev.dii) : null;
-  const shareholderDeltaPct = Number.isFinite(sLast.shareholders) && Number.isFinite(sYoy.shareholders) && sYoy.shareholders > 0 && sLast.period !== sYoy.period
-    ? (100 * (sLast.shareholders - sYoy.shareholders)) / sYoy.shareholders : null;
-  const pledgedPct = top.get('Pledged percentage') ?? null;
-  const nicheSignals = {
-    cfoToPatLatest, cfoToPat3Y, cwipCr: latestYr.cwip ?? null, fixedAssetsCr: latestYr.fixedAssets ?? null,
-    cwipToFixedPct, equityDilution3Y, opmExpansion3Y, interestCoverage,
-    promoterQoqDelta, promoterYoyDelta, fiiDiiQoqDelta, shareholderDeltaPct, pledgedPct,
-  };
+  const nicheSignals = computeMultibaggerSignals(historyRows, shareholding, top.get('Pledged percentage') ?? null, bank);
 
   function latest(report, key) {
     for (const period of [...report.periods].reverse()) {
@@ -373,11 +349,88 @@ async function loadProfile(symbol) {
   };
 }
 
+export function computeMultibaggerSignals(historyRows = [], shareholding = [], pledgedPct = null, bank = false) {
+  const latestYr = historyRows.at(-1) || {};
+  const yr3 = historyRows.length >= 4 ? historyRows.at(-4) : historyRows[0] || {};
+  const distinct3Y = Boolean(latestYr.year && yr3.year && latestYr.year !== yr3.year);
+  const last3 = historyRows.slice(-3);
+  const sum3Cfo = last3.reduce((s, r) => s + (Number.isFinite(r.cfo) ? r.cfo : 0), 0);
+  const sum3Pat = last3.reduce((s, r) => s + (Number.isFinite(r.profit) ? r.profit : 0), 0);
+  const cfoToPat3Y = last3.length >= 2 && sum3Pat > 0 && last3.some(r => Number.isFinite(r.cfo)) ? sum3Cfo / sum3Pat : null;
+  const cfoToPatLatest = Number.isFinite(latestYr.cfo) && Number.isFinite(latestYr.profit) && latestYr.profit > 0 ? latestYr.cfo / latestYr.profit : null;
+  const cwipToFixedPct = Number.isFinite(latestYr.cwip) && Number.isFinite(latestYr.fixedAssets) && latestYr.fixedAssets > 0 ? (100 * latestYr.cwip) / latestYr.fixedAssets : null;
+  const equityDilution3Y = distinct3Y && Number.isFinite(latestYr.equityCap) && Number.isFinite(yr3.equityCap) && yr3.equityCap > 0 ? (100 * (latestYr.equityCap - yr3.equityCap)) / yr3.equityCap : null;
+  const opmExpansion3Y = distinct3Y && Number.isFinite(latestYr.opm) && Number.isFinite(yr3.opm) ? latestYr.opm - yr3.opm : null;
+  const interestCoverage = Number.isFinite(latestYr.operatingProfit) && Number.isFinite(latestYr.interest) && latestYr.interest > 0 ? latestYr.operatingProfit / latestYr.interest : null;
+
+  // Incremental ROIC (3Y): ΔEBIT ÷ ΔInvested Capital (non-banks only; guarded against IC <= 0)
+  const ebitOf = (r) => Number.isFinite(r?.operatingProfit)
+    ? (Number.isFinite(r?.depreciation) ? r.operatingProfit - r.depreciation : r.operatingProfit)
+    : null;
+  const icOf = (r) => Number.isFinite(r?.equity) && Number.isFinite(r?.debt) ? r.equity + r.debt : null;
+  let incrementalRoic3Y = null, deltaEbit3Y = null, deltaIc3Y = null, icDirection = null;
+  if (!bank && distinct3Y) {
+    const eNow = ebitOf(latestYr), eOld = ebitOf(yr3);
+    const icNow = icOf(latestYr), icOld = icOf(yr3);
+    if (Number.isFinite(eNow) && Number.isFinite(eOld) && Number.isFinite(icNow) && Number.isFinite(icOld)) {
+      deltaEbit3Y = eNow - eOld;
+      deltaIc3Y = icNow - icOld;
+      if (deltaIc3Y > 0) {
+        incrementalRoic3Y = (100 * deltaEbit3Y) / deltaIc3Y;
+        icDirection = 'expanding';
+      } else if (deltaIc3Y < 0) {
+        icDirection = 'shrinking';
+      } else {
+        icDirection = 'flat';
+      }
+    }
+  }
+
+  // Physical Asset Base Expansion (Fixed Assets + CWIP, 3Y %)
+  const assetOf = (r) => Number.isFinite(r?.fixedAssets) ? r.fixedAssets + (Number.isFinite(r?.cwip) ? r.cwip : 0) : null;
+  const aNow = assetOf(latestYr), aOld = assetOf(yr3);
+  const assetBaseGrowth3Y = !bank && distinct3Y && Number.isFinite(aNow) && Number.isFinite(aOld) && aOld > 0
+    ? (100 * (aNow - aOld)) / aOld
+    : null;
+
+  // Operating Margin Stability (5Y pricing-power proxy)
+  const opmVals = historyRows.slice(-5).map(r => r.opm).filter(Number.isFinite);
+  const opmMin5Y = opmVals.length >= 3 ? Math.min(...opmVals) : null;
+  const opmMax5Y = opmVals.length >= 3 ? Math.max(...opmVals) : null;
+  const opmRange5Y = Number.isFinite(opmMin5Y) && Number.isFinite(opmMax5Y) ? opmMax5Y - opmMin5Y : null;
+
+  // Ownership migration (pp Δ) + Low-to-Rising Institutional Ownership detector
+  const sLast = shareholding.at(-1) || {}, sPrev = shareholding.at(-2) || {}, sYoy = shareholding.length >= 5 ? shareholding.at(-5) : shareholding[0] || {};
+  const distinctShpYoy = Boolean(sLast.period && sYoy.period && sLast.period !== sYoy.period);
+  const promoterQoqDelta = Number.isFinite(sLast.promoters) && Number.isFinite(sPrev.promoters) && sLast.period !== sPrev.period ? sLast.promoters - sPrev.promoters : null;
+  const promoterYoyDelta = distinctShpYoy && Number.isFinite(sLast.promoters) && Number.isFinite(sYoy.promoters) ? sLast.promoters - sYoy.promoters : null;
+  const instOf = (s) => (Number.isFinite(s?.fii) ? s.fii : 0) + (Number.isFinite(s?.dii) ? s.dii : 0);
+  const hasInstLast = Number.isFinite(sLast.fii) || Number.isFinite(sLast.dii);
+  const hasInstPrev = Number.isFinite(sPrev.fii) || Number.isFinite(sPrev.dii);
+  const hasInstYoy = Number.isFinite(sYoy.fii) || Number.isFinite(sYoy.dii);
+  const instTotalNow = hasInstLast ? instOf(sLast) : null;
+  const instTotalYoyAgo = distinctShpYoy && hasInstYoy ? instOf(sYoy) : null;
+  const instYoyPp = Number.isFinite(instTotalNow) && Number.isFinite(instTotalYoyAgo) ? instTotalNow - instTotalYoyAgo : null;
+  const fiiDiiQoqDelta = hasInstLast && hasInstPrev && sLast.period !== sPrev.period ? instOf(sLast) - instOf(sPrev) : null;
+  const instEmerging = Number.isFinite(instTotalYoyAgo) && Number.isFinite(instYoyPp) ? (instTotalYoyAgo <= 15 && instYoyPp >= 1.5) : null;
+  const shareholderDeltaPct = distinctShpYoy && Number.isFinite(sLast.shareholders) && Number.isFinite(sYoy.shareholders) && sYoy.shareholders > 0
+    ? (100 * (sLast.shareholders - sYoy.shareholders)) / sYoy.shareholders
+    : null;
+
+  return {
+    cfoToPatLatest, cfoToPat3Y, cwipCr: latestYr.cwip ?? null, fixedAssetsCr: latestYr.fixedAssets ?? null,
+    cwipToFixedPct, equityDilution3Y, opmExpansion3Y, opmMin5Y, opmMax5Y, opmRange5Y,
+    incrementalRoic3Y, deltaEbit3Y, deltaIc3Y, icDirection, assetBaseGrowth3Y,
+    interestCoverage, promoterQoqDelta, promoterYoyDelta, fiiDiiQoqDelta,
+    instTotalNow, instTotalYoyAgo, instYoyPp, instEmerging, shareholderDeltaPct, pledgedPct,
+  };
+}
+
 export async function companyProfile(request) {
   const url = new URL(request.url), symbol = (url.searchParams.get('symbol') || '').trim().toUpperCase();
   if (request.method !== 'GET') return Response.json({error: 'Use GET.'}, {status: 405, headers: {Allow: 'GET'}});
   if (!/^[A-Z0-9][A-Z0-9&.-]{0,28}$/.test(symbol)) return Response.json({error: 'Enter an NSE equity symbol.'}, {status: 400});
-  const key = new Request(url.origin + '/api/v2/company-profile?docs=1&symbol=' + encodeURIComponent(symbol));
+  const key = new Request(url.origin + '/api/v2/company-profile?docs=2&symbol=' + encodeURIComponent(symbol));
   const cache = globalThis.caches?.default, cached = await cache?.match(key);
   if (cached) return cached;
   let task = active.get(symbol);

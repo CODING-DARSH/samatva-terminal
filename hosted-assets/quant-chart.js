@@ -516,7 +516,7 @@ let needsDefaultSpan=!initialView?.span;if(chartActions)host.querySelector('.cha
  const {candleUp,candleDown,light:lightPlot,bg:plotBackground,grid:plotGrid,text:axisColor}=tokens;colors.badge=tokens.badge;colors.badgeInk=tokens.badgeInk;if(!touchNavigation)host.querySelectorAll('[data-color]').forEach(input=>{if(document.activeElement===input)return;const key=input.dataset.color,v=(appearance.candlePalette==='default'&&appearance.customColors[key]?appearance[key]:key==='up'?candleUp:candleDown).toLowerCase();if(input.value.toLowerCase()!==v)input.value=v});if(expanded&&canvas.style.height)canvas.style.height='';rect=canvas.getBoundingClientRect();w=Math.max(1,rect.width);if(needsDefaultSpan&&rect.width>0){span=defaultSpan();needsDefaultSpan=false;}const activeLower=lower.filter(key=>key!=='none'),lowerHeight=activeLower.length*(paneHeight+25);
  const extraHeight=(state.volume||state.rvol?volumeHeight+25:0)+lowerHeight+(state.macd?95:0);
  const primaryDeskChart=host.id==='pro-canvas'&&host.classList.contains('workbench-chart');
- if(primaryDeskChart&&!expanded&&(!lockedChartHeight||Math.abs(innerWidth-lockedWinW)>16)){
+ if(primaryDeskChart&&!expanded&&(!lockedChartHeight||Math.abs(innerWidth-lockedWinW)>24)){
   const bottomBar=window.matchMedia('(max-width: 899px)').matches
    ?document.querySelector('.terminal-dock'):document.querySelector('.terminal-footer');
   const bottomInset=bottomBar?.offsetHeight||0;
@@ -586,6 +586,21 @@ let needsDefaultSpan=!initialView?.span;if(chartActions)host.querySelector('.cha
    referenceLevels.push({value:lvl.price,label:lvl.tag+' · '+(lvl.references?.join(' + ')||'Battle level'),color:tagColor,signature:'battle:'+lvl.tag+':'+lvl.price});
   }
   context.setLineDash([]);context.restore();
+  // Subtle on-chart right-axis Call/Put OI wall heat-bars (zero text clutter)
+  const oiWalls=importantLevels?.battleSummary?.()?.oiWalls||[];
+  if(oiWalls.length){
+   const maxWallOi=Math.max(1,...oiWalls.map(o=>o.oi||0));
+   context.save();context.beginPath();context.rect(left,top,width,priceH);context.clip();
+   for(const ow of oiWalls){
+    const wy=y(ow.strike);
+    if(!Number.isFinite(wy)||wy<top||wy>top+priceH||!(ow.oi>0))continue;
+    const bw=Math.max(6,Math.min(54,(ow.oi/maxWallOi)*54));
+    context.fillStyle=ow.side==='support'?(lightPlot?'#15803D':'#22C55E'):(lightPlot?'#DC2626':'#EF4444');
+    context.globalAlpha=0.22;
+    context.fillRect(w-right-bw,wy-4,bw,8);
+   }
+   context.restore();
+  }
  }else if(advanced&&importantLevels.battleEnabled())for(const zone of chartZones){
   const signature=[zone.side,zone.low,zone.high,zone.kind||zone.references?.[0]].join(':');
   if(referenceLevels.some(item=>item.signature===signature))continue;
@@ -1069,7 +1084,7 @@ context.fillStyle=colors.text;
   host.dataset.goldCount=String(hits);
  }
  const scrolledTag=hover==null&&Math.round(end)<bars.length-1?'Scrolled · ':'';
- caption.textContent=scrolledTag+goldText+(b.awaitingConfirmation?'Awaiting provider confirmation · ':b.partialRange?'Forming · range since connection · ':b.partial?'Forming candle · ':'')+(appearance.mode==='heikin'?'Heikin-Ashi view · Raw OHLCV · ':'')+formatDate(b.t)+' · O '+num(b.o)+'  H '+num(b.h)+'  L '+num(b.l)+'  C '+num(b.c)+(b.partialVolume?' · Observed vol ':' · Vol ')+num(b.v,0)+(state.rvol?' · RVOL '+num(b.rvolStudy,2)+'×':'')+(state.profile?(profileSnapshot?' · Estimated OHLCV profile':' · Volume profile unavailable: incomplete volume'):'');if(hover!=null){
+ let nextCaption=scrolledTag+goldText+(b.awaitingConfirmation?'Awaiting provider confirmation · ':b.partialRange?'Forming · range since connection · ':b.partial?'Forming candle · ':'')+(appearance.mode==='heikin'?'Heikin-Ashi view · Raw OHLCV · ':'')+formatDate(b.t)+' · O '+num(b.o)+'  H '+num(b.h)+'  L '+num(b.l)+'  C '+num(b.c)+(b.partialVolume?' · Observed vol ':' · Vol ')+num(b.v,0)+(state.rvol?' · RVOL '+num(b.rvolStudy,2)+'×':'')+(state.profile?(profileSnapshot?' · Estimated OHLCV profile':' · Volume profile unavailable: incomplete volume'):'');if(hover!=null){
   const cx=x(index);
   context.strokeStyle=axisColor;context.setLineDash([3,3]);context.beginPath();context.moveTo(cx,top);context.lineTo(cx,h-22);if(hoverY>=top&&hoverY<=top+priceH){context.moveTo(left,hoverY);context.lineTo(w-right,hoverY)}context.stroke();context.setLineDash([]);
   const hoverDate=formatDate(b.t);
@@ -1183,11 +1198,12 @@ slider.value=end;
   const value=tools?.active()&&!freeDraw?(cursor.snapPrice??cursor.price):cursor.price;
   drawAxisBadge(context,{left,top,height:priceH,y,color:colors.bg,ink:colors.text,value,right:w-right,width:right-4});
  }
- if(host.dataset.linkOutside)caption.textContent='Linked date outside visible window';
+ if(host.dataset.linkOutside)nextCaption='Linked date outside visible window';
  if(state.liquidity){
   const sw=sweep(b,intraday?'intraday':frame);
-  if(sw)caption.textContent+=' · '+sw.title+' '+sw.labels+(sw.level?' @ '+num(sw.level,2):'');
+  if(sw)nextCaption+=' · '+sw.title+' '+sw.labels+(sw.level?' @ '+num(sw.level,2):'');
  }
+ if(caption.textContent!==nextCaption)caption.textContent=nextCaption;
  coach?.draw(context,y,left,w-right,top,priceH,data,x);
  host.dataset.lastPrice=String(livePrice);}
 const fingers=new Map();
@@ -1572,7 +1588,7 @@ canvas.addEventListener('wheel',ev=>{ev.preventDefault();const r=canvas.getBound
  }
  const onThemeChange=()=>{invalidateStyleCache();queueDraw()};
  let lastObsW=0;
- const observer=new ResizeObserver(entries=>{const nw=entries[0]?.contentRect?.width||0;if(Math.abs(nw-lastObsW)>1||!lastObsW){lastObsW=nw;invalidateStyleCache();queueDraw();}});
+ const observer=new ResizeObserver(entries=>{const nw=entries[0]?.contentRect?.width||0;if(Math.abs(nw-lastObsW)>2||!lastObsW){lastObsW=nw;invalidateStyleCache();queueDraw();}});
  observer.observe(host);
  const viewportResize=()=>{if(Math.abs(window.innerWidth-lastViewportW)>1||expanded){lastViewportW=window.innerWidth;lockedChartHeight=0;queueDraw();}};
  window.addEventListener('resize',viewportResize);
@@ -1589,7 +1605,7 @@ canvas.addEventListener('wheel',ev=>{ev.preventDefault();const r=canvas.getBound
  if(initialView?.expanded)toggleExpand();
  const dispose=()=>{futuresMeta.ctrl?.abort();coach?.close();linkGroup?.delete(syncTime);disposeWorkspaceTools?.();
   importantLevels?.close();disposed=true;if(countdownTimer)clearInterval(countdownTimer);window.removeEventListener('equora-execution-profile',receiveProfile);window.removeEventListener('keydown',escapeExpand);
-  if(expanded){expandedControls.hidden=true;restoreChart();host.classList.remove('chart-expanded');}
+  if(expanded){expanded=false;expandedControls.hidden=true;restoreChart();host.classList.remove('chart-expanded');document.body.style.overflow='';}
   cancelAnimationFrame(interactionFrame);observer.disconnect();window.removeEventListener('resize',viewportResize);window.removeEventListener('aether-theme',onThemeChange);
  };
  dispose.setPendingBars=setPendingBars;

@@ -1,0 +1,66 @@
+{
+  "A_Breakout_HMM_SR_FIP_Conf": {
+    "train": {
+      "n": 247,
+      "winPct": 59.1,
+      "meanNetPct": 2.479,
+      "hold20dNetPct": 4.826,
+      "pf": 2.13
+    },
+    "test": {
+      "n": 91,
+      "winPct": 42.9,
+      "meanNetPct": -0.509,
+      "hold20dNetPct": -0.13,
+      "pf": 0.83
+    }
+  },
+  "B_Pullback_HMM_OU_FIP_Conf": {
+    "train": {
+      "n": 155,
+      "winPct": 58.7,
+      "meanNetPct": 2.736,
+      "hold20dNetPct": 4.551,
+      "pf": 2.32
+    },
+    "test": {
+      "n": 45,
+      "winPct": 33.3,
+      "meanNetPct": -1.162,
+      "hold20dNetPct": -1.533,
+      "pf": 0.61
+    }
+  },
+  "C_EarlyCoil_PocketPivot_HMM": {
+    "train": {
+      "n": 118,
+      "winPct": 57.6,
+      "meanNetPct": 2.502,
+      "hold20dNetPct": 4.569,
+      "pf": 2.1
+    },
+    "test": {
+      "n": 45,
+      "winPct": 40,
+      "meanNetPct": -0.73,
+      "hold20dNetPct": -0.891,
+      "pf": 0.78
+    }
+  },
+  "D_Unified_HMM_Filter_ATR": {
+    "train": {
+      "n": 591,
+      "winPct": 50.1,
+      "meanNetPct": 1.093,
+      "hold20dNetPct": 3.626,
+      "pf": 1.43
+    },
+    "test": {
+      "n": 277,
+      "winPct": 35.4,
+      "meanNetPct": -1.007,
+      "hold20dNetPct": -1.294,
+      "pf": 0.67
+    }
+  }
+}

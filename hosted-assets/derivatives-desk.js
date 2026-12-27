@@ -86,7 +86,7 @@ function buildDerivativesBriefing(d) {
   const annCarry = fut && fin(fut.basisPct) && fin(d.dte) && d.dte > 0 ? (fut.basisPct * 365) / d.dte : null;
   const futHead = fut?.regime || 'No active futures row';
   const futMsg = fut
-    ? `Basis ${fmtSigned(fut.basisPct, 2, '%')}${fin(annCarry) ? ` (~${fmtSigned(annCarry, 1, '%')} ann. carry)` : ''} · OI Δ ${fmtSigned(fut.oiChgPct, 1, '%')}${d.ban?.listed ? ' · IN F&O BAN' : ''}.`
+    ? `${fin(fut.basisPct) ? `Basis ${fmtSigned(fut.basisPct, 2, '%')}${fin(annCarry) ? ` (~${fmtSigned(annCarry, 1, '%')} ann. carry)` : ''}` : (fut.basisNote || 'Basis unavailable')} · OI Δ ${fmtSigned(fut.oiChgPct, 1, '%')}${d.ban?.listed ? ' · IN F&O BAN' : ''}.`
     : 'Cash-level index / futures snapshot unavailable.';
 
   return { support, resist, posPct, rangeMsg, writerHead, writerMsg, dailyMovePct, skewHead, skewMsg, gammaHead, gammaMsg, futHead, futMsg };
@@ -192,18 +192,16 @@ function drawGexCanvas(canvas, data) {
 }
 
 export function derivativesDesk(ctx) {
-  if (!isOwnerAccount()) {
-    ctx.root.innerHTML = U.head('Derivatives Desk', 'Owner-only workspace.', '', 'Restricted') +
-      '<div class="s2p-panel"><p><strong>This options &amp; CE/PE buyers feature is restricted to the owner Google account.</strong> Sign in with the authorized owner account to view the strike chain, Greeks, and intraday buyer levels.</p></div>';
-    return;
-  }
   const params = new URLSearchParams(location.hash.split('?')[1] || '');
-  let activeTab = ['positioning', 'participants', 'futures', 'guide'].includes(params.get('view')) ? params.get('view') : 'chain';
+  let activeTab = ['rollover', 'positioning', 'participants', 'futures', 'guide'].includes(params.get('view')) ? params.get('view') : 'chain';
   let currentSym = (params.get('symbol') || 'NIFTY').toUpperCase();
   let currentExpiry = params.get('expiry') || '';
   let strikeRange = 'all';
-  let colMode = 'full';
+  let colMode = 'core';
   let chainData = null;
+  let rollData = null;
+  let rollFilter = 'all';
+  let rollSector = 'ALL';
   let poiData = null;
   let futData = null;
   let futFilter = 'all';
@@ -232,18 +230,18 @@ export function derivativesDesk(ctx) {
 
   ctx.root.innerHTML = U.head(
     'Derivatives Desk',
-    'Actionable derivatives intelligence — live Option Chain & Greeks, FII/DII/Pro/Client Long-Short positioning, Net GEX & F&O Futures scanner.',
+    'Clear, layman-friendly F&O edge — live Option Chain, 3-expiry Rollover & Carry (Dec→Jan→Feb), FII/DII Long-Short & Futures buildup.',
     `<div class="actions"><button type="button" data-dx-live aria-pressed="${livePolling}">${livePolling ? '● Live 15s: ON' : 'Live 15s: OFF'}</button><button type="button" data-dx-refresh>Refresh</button><a class="button" href="#money-flow">Money Flow ↗</a></div>`,
     'Research Only · No Execution'
   ) + `
   <section class="s2p-shell">
     <div class="s2p-bar">
       <div class="s2p-tabs" role="tablist" aria-label="Derivatives Desk views">
-        <button type="button" role="tab" data-dx-tab="chain" aria-selected="${activeTab === 'chain'}">Option Chain &amp; Greeks</button>
+        <button type="button" role="tab" data-dx-tab="chain" aria-selected="${activeTab === 'chain'}">Option Chain</button>
+        <button type="button" role="tab" data-dx-tab="rollover" aria-selected="${activeTab === 'rollover'}">Rollover &amp; Carry</button>
         <button type="button" role="tab" data-dx-tab="positioning" aria-selected="${activeTab === 'positioning'}">FII / DII Long-Short</button>
-        <button type="button" role="tab" data-dx-tab="participants" aria-selected="${activeTab === 'participants'}">Participant OI (Detail)</button>
-        <button type="button" role="tab" data-dx-tab="futures" aria-selected="${activeTab === 'futures'}">F&amp;O Futures Scanner</button>
-        <button type="button" role="tab" data-dx-tab="guide" aria-selected="${activeTab === 'guide'}">Guide &amp; Assumptions</button>
+        <button type="button" role="tab" data-dx-tab="futures" aria-selected="${activeTab === 'futures'}">Futures Scanner</button>
+        <button type="button" role="tab" data-dx-tab="guide" aria-selected="${activeTab === 'guide'}">Guide</button>
       </div>
       <form class="s2p-search" data-dx-search>
         <input type="search" name="symbol" value="${e(currentSym)}" placeholder="NIFTY, BANKNIFTY, RELIANCE…" aria-label="F&O symbol" maxlength="28" required>
@@ -260,20 +258,24 @@ export function derivativesDesk(ctx) {
           <div class="oc-controls">
             <select data-oc-expiry aria-label="Expiry date"><option value="">Nearest expiry</option></select>
             <select data-oc-range aria-label="Strike range">
-              <option value="all" selected>All Strikes</option>
+              <option value="all">All Strikes</option>
               <option value="15">±15% from Spot</option>
-              <option value="8">Near ATM (±8%)</option>
+              <option value="8" selected>Near ATM (±8%)</option>
             </select>
             <select data-oc-cols aria-label="Visible columns">
-              <option value="full" selected>Full Greeks + GEX</option>
-              <option value="core">Core OI + IV + Δ</option>
-              <option value="quotes">Quotes + Bid/Ask + Spread</option>
+              <option value="core" selected>Simple (OI + IV + Δ)</option>
+              <option value="full">Full Greeks + GEX</option>
+              <option value="quotes">Quotes + Spread</option>
             </select>
             <button type="button" data-oc-csv disabled>Export CSV</button>
           </div>
         </div>
       </div>
       <div data-dx-chain-out></div>
+    </div>
+
+    <div data-dx-view="rollover" ${activeTab === 'rollover' ? '' : 'hidden'}>
+      <div data-dx-roll-out></div>
     </div>
 
     <div data-dx-view="positioning" ${activeTab === 'positioning' ? '' : 'hidden'}>
@@ -303,6 +305,7 @@ export function derivativesDesk(ctx) {
   </section>`;
 
   const chainOut = ctx.root.querySelector('[data-dx-chain-out]');
+  const rollOut = ctx.root.querySelector('[data-dx-roll-out]');
   const posOut = ctx.root.querySelector('[data-dx-pos-out]');
   const poiOut = ctx.root.querySelector('[data-dx-poi-out]');
   const futOut = ctx.root.querySelector('[data-dx-fut-out]');
@@ -323,6 +326,7 @@ export function derivativesDesk(ctx) {
     } else {
       stopLiveTimer();
     }
+    if (next === 'rollover' && !rollData) void loadRollover();
     if (next === 'positioning' || next === 'participants') {
       if (!poiData) void loadParticipants();
       else { renderPositioning(); renderParticipants(); }
@@ -340,7 +344,7 @@ export function derivativesDesk(ctx) {
             <div class="s2p-verdict-title"><h2>${e(chainData?.symbol || currentSym)}</h2><span class="pill warn">${chainData?.isFnO === false ? 'CASH-ONLY' : 'UNAVAILABLE'}</span>${chainData?.ban?.listed ? '<span class="oc-ban-pill">F&amp;O BAN</span>' : ''}</div>
             <p>${e(chainData?.reason || 'Option chain unavailable right now.')}</p>
           </div>
-          <div class="actions"><a class="button" href="#connections">Connect Upstox ↗</a><a class="button" href="#conviction?symbol=${encodeURIComponent(currentSym)}">Check Stock ↗</a></div>
+          <div class="actions"><a class="button" href="#connections">Connect Upstox ↗</a><a class="button" href="#compounders?view=dossier&symbol=${encodeURIComponent(currentSym)}">Compounder Odds ↗</a></div>
         </div>
         ${fut ? `<div class="s2p-kpis" style="margin-top:12px">
           <div class="s2p-kpi"><small>Futures Close</small><strong>₹${fmtNum(fut.futClose)}</strong><span>Expiry ${e(fut.expiry)}</span></div>
@@ -358,21 +362,23 @@ export function derivativesDesk(ctx) {
 
     const ceWallMap = new Map((d.ceWalls || []).map((w, i) => [w.strike, i + 1]));
     const peWallMap = new Map((d.peWalls || []).map((w, i) => [w.strike, i + 1]));
-    const ladAnchor = fin(d.futures?.price) && d.futures.price > 0 ? d.futures.price : d.spot;
+    const ladBasis = fin(d.futures?.basisPts) ? d.futures.basisPts : 0;
+    const ladAnchor = d.spot;
     const ladSigma = fin(s.atmIV) && s.atmIV > 2
       ? ladAnchor * (s.atmIV / 100) / Math.sqrt(252)
       : ladAnchor * 0.0085;
     const ladConfs = [
-      ...(d.ceWalls || []).map((w, i) => ({ value: w.strike + (fin(d.futures?.basisPts) ? d.futures.basisPts : 0), weight: i === 0 ? 2.4 : 1.8, source: `Call OI Wall ${w.strike}`, kind: 'oi' })),
-      ...(d.peWalls || []).map((w, i) => ({ value: w.strike + (fin(d.futures?.basisPts) ? d.futures.basisPts : 0), weight: i === 0 ? 2.4 : 1.8, source: `Put OI Wall ${w.strike}`, kind: 'oi' })),
-      ...(fin(s.maxPain) ? [{ value: s.maxPain + (fin(d.futures?.basisPts) ? d.futures.basisPts : 0), weight: 1.8, source: 'Max Pain', kind: 'oi' }] : []),
+      ...(d.ceWalls || []).map((w, i) => ({ value: w.strike, weight: i === 0 ? 2.4 : 1.8, source: `Call OI Wall ${w.strike}`, kind: 'oi' })),
+      ...(d.peWalls || []).map((w, i) => ({ value: w.strike, weight: i === 0 ? 2.4 : 1.8, source: `Put OI Wall ${w.strike}`, kind: 'oi' })),
+      ...(fin(s.maxPain) ? [{ value: s.maxPain, weight: 1.8, source: 'Max Pain', kind: 'oi' }] : []),
     ];
     const ladder = buildBuyerLadder({
       anchor: ladAnchor,
       dailySigma: ladSigma,
       confluences: ladConfs,
-      side: fin(d.futures?.price) && d.futures.price > 0 ? 'futures' : 'spot',
-      futuresBasis: fin(d.futures?.basisPts) ? d.futures.basisPts : 0,
+      side: 'spot',
+      futuresBasis: ladBasis,
+      reference: 'Live Spot',
       sigmaSource: fin(s.atmIV) ? `ATM IV ${s.atmIV.toFixed(1)}%` : 'Est. 0.85% σ',
     });
     const ladFmt = (list) => list.map((x) => Math.round(x.price)).join('-');
@@ -443,10 +449,10 @@ export function derivativesDesk(ctx) {
         </div>
         <div class="dx-brief-grid">
           <div class="dx-brief-card">
-            <small>1 · Wall-Defended Range</small>
+            <small>1 · Wall-Defended Range${fin(d.dte) && d.dte <= 4 && fin(s.maxPain) ? ' · Expiry Pin' : ''}</small>
             <strong>${fmtInt(brief.support)} – ${fmtInt(brief.resist)}</strong>
             <div class="dx-range-meter"><i style="left:${brief.posPct.toFixed(1)}%"></i></div>
-            <p>${e(brief.rangeMsg)}</p>
+            <p>${e(brief.rangeMsg)}${fin(d.dte) && d.dte <= 4 && fin(s.maxPain) ? ` <br><strong>Max-Pain Magnet:</strong> ${fmtInt(s.maxPain)} (${fmtSigned(s.maxPain - d.spot, 0)} pts / ${fmtSigned((100 * (s.maxPain - d.spot)) / d.spot, 2, '%')})` : ''}</p>
           </div>
           <div class="dx-brief-card">
             <small>2 · Writer Aggression (ΔOI)</small>
@@ -472,7 +478,7 @@ export function derivativesDesk(ctx) {
             <small>6 · Intraday CE / PE Buyers Ladder</small>
             <strong class="positive">CE ${e(ladFmt(ladder.ce))}</strong>
             <strong class="negative" style="display:block;margin-top:2px">PE ${e(ladFmt(ladder.pe))}</strong>
-            <p>Anchor/SL ~${fmtInt(ladder.anchor)} (${fin(d.futures?.price) ? 'FUT' : 'SPOT'}) · 1σ ±${fmtInt(ladder.dailySigma)} · Wait 30m ORB + 50% T1 / 50% T2</p>
+            <p>Anchor ~${fmtInt(ladder.anchor)} (Live Spot · lognormal) · 1σ ±${fmtInt(ladder.dailySigma)} · BM touch 92/76/58%</p>
             <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
               <button type="button" data-dx-copy-ladder style="min-height:28px;font-size:11.5px;padding:3px 9px">Copy Levels</button>
               <a class="button" href="#technicals?symbol=${encodeURIComponent(d.symbol)}&frame=15m" style="min-height:28px;font-size:11.5px;padding:3px 9px">15m Chart ↗</a>
@@ -506,7 +512,7 @@ export function derivativesDesk(ctx) {
     wireTableScroll(chainOut);
     chainOut.querySelector('[data-dx-copy-ladder]')?.addEventListener('click', async () => {
       const txt = [
-        `${d.symbol}${fin(d.futures?.price) ? ` futures (~${Math.round(d.futures.price)})` : ' spot'}`,
+        `${d.symbol} spot (~${Math.round(d.spot)})`,
         '',
         `CE buyers`,
         ladFmt(ladder.ce),
@@ -514,7 +520,7 @@ export function derivativesDesk(ctx) {
         `PE buyers`,
         ladFmt(ladder.pe),
         '',
-        `SL ~ Anchor ${Math.round(ladder.anchor)} · Wait 30m ORB breakout`,
+        `SL ~ Anchor ${Math.round(ladder.anchor)} · Chart Studio locks to Day Open`,
       ].join('\n');
       try { await navigator.clipboard.writeText(txt); U.toast('Copied CE / PE buyers ladder'); }
       catch { U.toast(`CE ${ladFmt(ladder.ce)} | PE ${ladFmt(ladder.pe)}`); }
@@ -525,6 +531,131 @@ export function derivativesDesk(ctx) {
     };
     requestAnimationFrame(redrawCanvases);
     lastDxRedraw = redrawCanvases;
+  }
+
+  function renderTermSvg(terms) {
+    if (!Array.isArray(terms) || terms.length < 2) return '<span class="s2p-meta">Single expiry</span>';
+    const closes = terms.map((t) => t.close).filter(fin);
+    if (closes.length < 2) return '';
+    const lo = Math.min(...closes), hi = Math.max(...closes), span = Math.max(0.01, hi - lo);
+    const W = 170, H = 38, pad = 6;
+    const pts = terms.map((t, i) => [pad + (i / (terms.length - 1)) * (W - pad * 2), H - pad - ((t.close - lo) / span) * (H - pad * 2)]);
+    const up = closes.at(-1) >= closes[0];
+    const col = up ? 'var(--ab-bull, #22c55e)' : 'var(--ab-bear, #ef4444)';
+    return `<svg viewBox="0 0 ${W} ${H}" class="dx-term-svg" aria-label="Futures term structure curve"><path d="${pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2"/>${pts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.8" fill="${col}"/>`).join('')}</svg>`;
+  }
+
+  function renderRollover() {
+    if (!rollOut) return;
+    if (!rollData?.available) {
+      rollOut.innerHTML = U.error(rollData?.error || 'NSE 3-expiry futures rollover data unavailable.');
+      return;
+    }
+    const sm = rollData.summary || {};
+    const idxCards = (rollData.indices || []).map((r) => `
+      <div class="dx-pos-card ${r.tone === 'good' ? 'bull' : r.tone === 'bad' ? 'bear' : ''}">
+        <div class="dx-pos-card-top"><small>${e(r.symbol)} · ${e(r.nearExpiry?.slice(5))}→${e(r.nextExpiry?.slice(5) || '—')}</small><span class="pill ${r.tone === 'neutral' ? '' : r.tone}">${e(r.verdict)}</span></div>
+        <strong>Roll ${r.rolloverPct}% · ${fin(r.annCarryPct) ? r.annCarryPct.toFixed(1) + '% ann.' : '—'}</strong>
+        ${renderTermSvg(r.termStructure)}
+        <div class="dx-pos-meta"><span>Cost ${fmtSigned(r.rollCostPts, 1)} pts${r.abnormalCarry ? ` · ${e(r.abnormalCarry)}` : ''}</span><span>ΣOI ${fmtSigned(r.combinedOiChgPct, 1, '%')}</span></div>
+      </div>`).join('');
+
+    const secChips = [
+      `<button type="button" class="dx-sec-chip ${rollSector === 'ALL' ? 'active' : ''}" data-rsec="ALL">All Sectors (${rollData.total})</button>`,
+      ...(rollData.sectors || []).slice(0, 12).map((s) => `<button type="button" class="dx-sec-chip ${s.bias} ${rollSector === s.sector ? 'active' : ''}" data-rsec="${e(s.sector)}">${e(s.sector)} <b>${s.avgRollPct}%</b>${fin(s.avgAnnCarryPct) ? ` · ${s.avgAnnCarryPct.toFixed(1)}%` : ''}</button>`),
+    ].join('');
+
+    const fChips = [
+      ['all', 'All'],
+      ['bull', 'Bullish Long Roll'],
+      ['bear', 'Bearish Short Roll'],
+      ['truth', `Smart-Money Truth (${sm.smartMoneyCount || 0})`],
+      ['carry', `Abnormal Carry (${sm.abnormalCarryCount || 0})`],
+      ['ban', `Ban / OI Surge (${(rollData.highlights?.banSurge || []).length})`],
+    ];
+
+    const q = (rollOut.querySelector('[data-roll-q]')?.value || '').trim().toUpperCase();
+    const filterRollRows = (term) => rollData.rows.filter((r) => {
+      if (rollSector !== 'ALL' && r.sector !== rollSector) return false;
+      if (term && !(r.symbol.includes(term) || String(r.sector || '').toUpperCase().includes(term))) return false;
+      if (rollFilter === 'bull') return r.verdict === 'Bullish Long Roll';
+      if (rollFilter === 'bear') return r.verdict === 'Bearish Short Roll';
+      if (rollFilter === 'truth') return Boolean(r.smartMoneyTruth);
+      if (rollFilter === 'carry') return Boolean(r.abnormalCarry);
+      if (rollFilter === 'ban') return Boolean(r.banned || (r.combinedOiChgPct ?? 0) >= 8);
+      return true;
+    });
+    const renderRollBody = (list) => list.slice(0, 120).map((r) => `<tr>
+      <td><strong>${e(r.symbol)}</strong>${r.banned ? ' <span class="oc-ban-pill">BAN</span>' : ''}<div class="small muted">${e(r.sector || '—')}</div></td>
+      <td><span class="pill ${r.tone === 'neutral' ? '' : r.tone}">${e(r.verdict)}</span>${r.smartMoneyTruth ? `<div><span class="pill warn" style="margin-top:2px;font-size:10px">${e(r.smartMoneyTruth)}</span></div>` : ''}</td>
+      <td class="num"><strong>${r.rolloverPct.toFixed(1)}%</strong><div class="dx-ls-bar" style="margin-top:3px"><span class="l" style="width:${Math.min(100, r.rolloverPct).toFixed(0)}%;background:var(--ab-accent,#f59e0b)"></span></div></td>
+      <td class="num ${fin(r.rollCostPct) ? (r.rollCostPct < 0 ? 'negative' : 'positive') : ''}">${fmtSigned(r.rollCostPct, 2, '%')}${arrTag(r.rollCostDeltaBps)}<div class="small muted">${fin(r.annCarryPct) ? r.annCarryPct.toFixed(1) + '% ann.' : '—'}</div></td>
+      <td>${r.abnormalCarry ? `<span class="pill ${r.abnormalCarry === 'Rich Premium' ? 'good' : 'bad'}">${e(r.abnormalCarry)}</span>` : '<span class="s2p-meta">Normal</span>'}</td>
+      <td class="num">${fmtLakh(r.combinedOI)}<div class="small ${fin(r.combinedOiChgPct) ? (r.combinedOiChgPct > 0 ? 'positive' : 'negative') : 'muted'}">${fmtSigned(r.combinedOiChgPct, 1, '%')}</div></td>
+      <td class="num">${fin(r.deliveryPct) ? r.deliveryPct.toFixed(1) + '%' : '—'}<div class="small muted">${fin(r.deliveryZScore) ? `Z ${fmtSigned(r.deliveryZScore, 1, 'σ')}` : ''}</div></td>
+      <td><button type="button" data-open-chain="${e(r.symbol)}">Chain ↗</button></td>
+    </tr>`).join('') || '<tr><td colspan="8" class="small muted">No contracts match this filter.</td></tr>';
+    let filtered = filterRollRows(q);
+    const tableRows = renderRollBody(filtered);
+
+    rollOut.innerHTML = `
+      <div class="s2p-panel">
+        <div class="s2p-panel-head">
+          <h2>${e(sm.headlineVerdict)} · ${e(rollData.nearExpiry || 'Near')} → ${e(rollData.nextExpiry || 'Next')}${fin(rollData.dteNear) ? ` (${rollData.dteNear}d left)` : ''}</h2>
+          <span class="s2p-meta">${e(rollData.source)} · ${e(rollData.date)}</span>
+        </div>
+        <div class="s2p-kpis" style="margin-bottom:10px">
+          <div class="s2p-kpi"><small>Market Rollover %</small><strong>${fin(sm.avgRollPct) ? sm.avgRollPct + '%' : '—'}</strong><span>OI-weighted Next + Far share</span></div>
+          <div class="s2p-kpi"><small>Avg Annualized Carry</small><strong>${fin(sm.avgAnnCarryPct) ? sm.avgAnnCarryPct + '%' : '—'}</strong><span>Benchmark T-bill ~${sm.riskFreeBenchmarkPct}%</span></div>
+          <div class="s2p-kpi"><small>Smart-Money Truth</small><strong class="positive">${sm.smartMoneyCount || 0} stocks</strong><span>Cash Delivery vs Futures conflicts</span></div>
+          <div class="s2p-kpi"><small>Ban / Abnormal Carry</small><strong class="${(sm.banCount || 0) > 0 ? 'negative' : ''}">${sm.banCount || 0} ban · ${sm.abnormalCarryCount || 0} carry</strong><span>Pre-ban OI surge alerts</span></div>
+        </div>
+        <div class="dx-pos-headlines">${idxCards}</div>
+        <details class="dx-plain-guide" style="margin-top:10px">
+          <summary>New to Rollover? Read this in 15 seconds</summary>
+          <p class="small muted" style="margin:6px 0 0"><strong>Why it beats normal OI:</strong> When December nears expiry, Dec OI falls automatically even if big funds stay bullish. <strong>Combined OI (Dec+Jan+Feb)</strong> fixes that illusion. <strong>High Roll % + Higher Roll Cost + OI ↑</strong> = funds are paying up to carry longs into January (<strong>Bullish Long Roll</strong>). <strong>Negative Roll Cost (Backwardation)</strong> = abnormal shorting or squeeze pressure.</p>
+        </details>
+      </div>
+
+      <div class="s2p-panel">
+        <div class="s2p-panel-head"><h3>Sector Rollover Heatmap</h3><span class="s2p-meta">Click any sector to filter below · Green = Bullish majority · Red = Bearish majority</span></div>
+        <div class="dx-sec-grid">${secChips}</div>
+      </div>
+
+      <div class="s2p-panel">
+        <div class="s2p-panel-head"><h3 data-roll-count>Rollover &amp; Smart-Money Matrix (${filtered.length}/${rollData.total})</h3><span class="s2p-meta">Showing top 120 by OI value · Cash ${e(rollData.cashDate || '—')}</span></div>
+        <div class="s2p-chips" style="margin-bottom:8px">${fChips.map(([k, lbl]) => `<button type="button" data-rf="${k}" class="${rollFilter === k ? 'primary' : ''}">${e(lbl)}</button>`).join('')}</div>
+        <div class="oc-controls" style="margin-bottom:8px"><input type="search" data-roll-q value="${e(q)}" placeholder="Search stock or sector…" style="height:34px;max-width:260px"></div>
+        <div class="s2p-scroll-shell">
+          ${renderScrollControls('Swipe / drag sideways for Carry, Combined OI & Delivery Z-score')}
+          <div class="table-wrap keep-key s2p-table-wrap">
+            <table>
+              <thead><tr><th>Symbol</th><th>Verdict / Divergence</th><th class="num">Roll %</th><th class="num">Roll Cost</th><th>Carry Flag</th><th class="num">3-Exp OI</th><th class="num">Deliv %</th><th>Chain</th></tr></thead>
+              <tbody data-roll-tbody>${tableRows}</tbody>
+            </table>
+          </div>
+        </div>
+        <p class="small muted" style="margin-top:8px">Note: NSE Bhavcopy reports all 3 expiries (Near/Next/Far) &amp; active F&amp;O ban list; exact intraday MWPL % is not published in the public Bhavcopy CSV, so Ban/OI Surge combines active bans with ≥+8% combined OI spikes.</p>
+      </div>`;
+    wireTableScroll(rollOut);
+    const bindRollChains = () => rollOut.querySelectorAll('[data-open-chain]').forEach((b) => { b.onclick = () => { showTab('chain'); void loadChain(b.dataset.openChain, ''); }; });
+    bindRollChains();
+    rollOut.querySelectorAll('[data-rsec]').forEach((b) => { b.onclick = () => { rollSector = b.dataset.rsec; renderRollover(); }; });
+    rollOut.querySelectorAll('[data-rf]').forEach((b) => { b.onclick = () => { rollFilter = b.dataset.rf; renderRollover(); }; });
+    rollOut.querySelector('[data-roll-q]')?.addEventListener('input', (ev) => {
+      filtered = filterRollRows(ev.target.value.trim().toUpperCase());
+      const tb = rollOut.querySelector('[data-roll-tbody]');
+      const cnt = rollOut.querySelector('[data-roll-count]');
+      if (tb) tb.innerHTML = renderRollBody(filtered);
+      if (cnt) cnt.textContent = `Rollover & Smart-Money Matrix (${filtered.length}/${rollData.total})`;
+      bindRollChains();
+    });
+  }
+
+  async function loadRollover() {
+    rollOut.innerHTML = U.loading('Parsing NSE 3-expiry futures (Dec/Jan/Feb), Roll Cost & Cash Delivery join…');
+    try { rollData = await D.api('derivatives-desk?view=rollover'); if (!ctx.valid()) return; renderRollover(); }
+    catch (err) { rollOut.innerHTML = U.error(err?.message || 'Rollover engine unavailable.'); }
   }
 
   async function loadChain(sym, expiry = '', opts = {}) {
@@ -866,6 +997,7 @@ export function derivativesDesk(ctx) {
   colsSel.onchange = () => { colMode = colsSel.value; if (chainData) renderChain(); };
   ctx.root.querySelector('[data-dx-refresh]').onclick = () => {
     if (activeTab === 'chain') void loadChain(currentSym, currentExpiry, { fresh: true });
+    else if (activeTab === 'rollover') { rollData = null; void loadRollover(); }
     else if (activeTab === 'positioning' || activeTab === 'participants') { poiData = null; void loadParticipants(); }
     else if (activeTab === 'futures') { futData = null; void loadFutures(); }
   };
@@ -886,6 +1018,7 @@ export function derivativesDesk(ctx) {
   };
 
   if (activeTab === 'chain') { void loadChain(currentSym, currentExpiry); startLiveTimer(); }
+  else if (activeTab === 'rollover') void loadRollover();
   else if (activeTab === 'positioning' || activeTab === 'participants') void loadParticipants();
   else if (activeTab === 'futures') void loadFutures();
 }

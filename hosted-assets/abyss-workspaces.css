@@ -464,6 +464,7 @@
   display: flex;
   flex-direction: column;
   background: var(--ab-bg-floor);
+  overflow-anchor: none;
 }
 .aether-chart-host[data-chart-theme="light"] { --chart-bg: #ffffff; --chart-grid: #e3e8ee; --chart-text: #48566a; }
 .aether-chart-host[data-chart-theme="dark"] { --chart-bg: #10151e; --chart-grid: #283443; --chart-text: #b7c6da; }
@@ -489,6 +490,9 @@
 .battle-mount-slot { order: 2; }
 .q-chart-caption {
   order: 2;
+  box-sizing: border-box;
+  height: 24px;
+  line-height: 16px;
   padding: 4px 12px;
   font-family: var(--ab-font-sans);
   font-size: 12px;
@@ -496,7 +500,9 @@
   color: var(--ab-ink-secondary);
   background: var(--ab-bg-floor);
   border-bottom: 1px solid var(--ab-hairline);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 canvas.quant-canvas {
@@ -1747,6 +1753,7 @@ main#main form.pf-log-form .pf-note-field { flex: 1 1 240px; }
   background: var(--ab-bg-elevated, rgba(15,23,42,0.55));
   max-width: 100%;
   overflow-x: hidden;
+  overflow-anchor: none;
 }
 .battle-strip-top {
   display: flex;
